@@ -31,6 +31,7 @@ Item {
   property string infoFor: ""
   property bool open: false         // the window shows info's video
   property bool closing: false
+  property int pending: 0           // open requests not answered yet: a window may be opening
   property bool seeking: false      // loading or seeking: left alone until it plays on
   readonly property real offset: info && info.found ? Number(info.offset || 0) : 0
   // How far apart picture and sound may drift before the picture is moved.
@@ -65,8 +66,10 @@ Item {
     var key = infoFor
     var start = Math.max(0, Math.floor(octo.position + offset))
     seeking = true
+    pending++
     octo.request("videowindow", { videoId: info.videoId, start: start, height: octo.videoHeight,
                                   corner: octo.videoCorner }, function(ok, r, err) {
+      root.pending--
       if (root.infoFor !== key) return
       if (!ok) { root.seeking = false; root.octo.say(err); return }
       root.open = true
@@ -78,7 +81,8 @@ Item {
   function close() {
     infoFor = ""
     info = null
-    if (!open && !sock.connected) return
+    // A window still opening has no reply yet, but must be closed all the same.
+    if (!open && !sock.connected && pending <= 0) return
     closing = true
     open = false
     sock.connected = false
@@ -142,7 +146,7 @@ Item {
   onTrackLengthChanged: load()
   onWantedChanged: load()
   Component.onCompleted: load()
-  Component.onDestruction: if (open || sock.connected) octo.request("videowindow", { close: true }, null)
+  Component.onDestruction: if (open || sock.connected || pending > 0) octo.request("videowindow", { close: true }, null)
 
   Connections {
     target: root.octo
