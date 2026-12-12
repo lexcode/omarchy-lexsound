@@ -731,6 +731,29 @@ class Podcasts(unittest.TestCase):
         octo.run("podcasts", {"refresh": True})
         self.assertEqual(calls.count(FEED), 2)
 
+    def test_old_cache_of_unsubscribed_feeds_is_dropped(self):
+        other = "https://other.example.invalid/feed"
+        self.serve({FEED: RSS, other: RSS})
+        octo.save_subscriptions([FEED])
+        octo.run("podcast", {"feed": FEED})
+        octo.run("podcast", {"feed": other})
+        old = time.time() - octo.FEED_KEEP - 10
+        for u in (FEED, other):
+            os.utime(octo.feed_cache_path(u), (old, old))
+        octo.run("podcasts", {})
+        self.assertTrue(os.path.exists(octo.feed_cache_path(FEED)))
+        self.assertFalse(os.path.exists(octo.feed_cache_path(other)))
+
+    def test_podcast_covers_are_pruned(self):
+        cid = octo.IMAGE_PREFIX + "abc"
+        with mock.patch.object(octo, "web_fetch", return_value=(b"x", "image/png")), \
+                mock.patch.object(octo, "prune") as prune, \
+                mock.patch.object(octo.random, "random", return_value=0):
+            os.makedirs(octo.cache_dir())
+            octo.save_json(os.path.join(octo.cache_dir(), "podcast-images.json"), {cid: "https://x.example.invalid/a.png"})
+            octo.podcast_image(cid)
+        self.assertEqual(prune.call_args[0][1], 800)
+
     def test_one_feed_failing_oddly_leaves_the_others(self):
         import http.client
         cut = "https://cut.example.invalid/feed"

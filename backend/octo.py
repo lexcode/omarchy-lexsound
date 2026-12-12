@@ -1493,6 +1493,7 @@ def cmd_videooffset(args, cfg):
 # about them ever goes to Octo. Feeds are untrusted: every value is bounded,
 # URLs must be http(s), and a document with a DTD is refused.
 
+FEED_KEEP = 30 * 24 * 3600   # seconds a feed nobody subscribes to stays cached
 FEED_TTL = 3600              # seconds a fetched feed is used before it is fetched again
 FEED_RETRY = 600             # seconds before a feed that failed is tried again
 MAX_FEED = 16 * 1024 * 1024
@@ -1786,6 +1787,8 @@ def podcast_image(cid):
     private_dir(cache_dir())
     private_dir(folder)
     write_private(path, data, binary=True)
+    if random.random() < 0.05:
+        prune(folder, 800)
     return {"path": path}
 
 
@@ -1800,6 +1803,20 @@ def save_subscriptions(feeds):
 
 def feed_cache_path(url):
     return os.path.join(cache_dir(), "podcasts", hashed("", url) + ".json")
+
+
+def prune_feeds(keep_urls):
+    """Browsed shows leave a cache file too; drop those not subscribed to and
+    not read for a month."""
+    folder = os.path.join(cache_dir(), "podcasts")
+    keep = {os.path.basename(feed_cache_path(u)) for u in keep_urls}
+    try:
+        for n in os.listdir(folder):
+            p = os.path.join(folder, n)
+            if n not in keep and time.time() - os.path.getmtime(p) > FEED_KEEP:
+                os.unlink(p)
+    except OSError:
+        pass
 
 
 def load_feed(url, refresh=False):
@@ -1842,6 +1859,7 @@ def with_progress(episodes):
 def cmd_podcasts(args):
     """Every show subscribed to, and the newest episodes across them."""
     feeds = subscriptions()
+    prune_feeds(feeds)
     refresh = bool(args.get("refresh"))
     with ThreadPoolExecutor(6) as pool:
         loaded = list(pool.map(lambda u: load_feed(u, refresh), feeds))
