@@ -150,6 +150,37 @@ test("translations: every key used exists in en.json", () => {
   }
 })
 
+test("translations: every error code and notice the code can send has a key", () => {
+  const en = JSON.parse(readFileSync(join(root, "i18n", "en.json"), "utf8"))
+  const key = code => "error." + code.replace(/ /g, "_")
+  // Codes for a caller's own mistake: the panel never sends them.
+  const internal = new Set(["bad id", "unknown command", "bad kind", "unknown library list", "no title", "no offset", "no position"])
+  // A code the helper builds from a value is translated by errorText().
+  const codes = new Set(["helper stopped", "helper did not start", "server error 502"])
+  for (const line of readFileSync(join(root, "backend", "octo.py"), "utf8").split("\n")) {
+    if (!line.includes("Fail(")) continue
+    for (const m of line.matchAll(/(?:Fail\(|\belse )"([a-zA-Z][^"%:]*[a-zA-Z])"/g)) codes.add(m[1])
+  }
+  for (const code of codes) {
+    if (internal.has(code)) continue
+    const t = k => en[k] ?? k
+    assert.notEqual(M.errorText(t, code), t("error.generic").replace("%1", code), `no error key for "${code}"`)
+  }
+  for (const f of ["Service.qml", "BarWidget.qml", "Panel.qml", ...readdirSync(join(root, "components")).map(f => join("components", f))]) {
+    const qml = readFileSync(join(root, f), "utf8")
+    for (const m of qml.matchAll(/say\("(notice\.[a-zA-Z]+)/g)) assert.ok(m[1] in en, `${f}: missing ${m[1]}`)
+  }
+})
+
+test("errorText: a code, a counted server error, a notice with a value", () => {
+  const t = k => ({ "error.unreachable": "Can't reach.", "error.server_error": "Error (%1).", "error.generic": "Wrong: %1", "notice.exported": "Saved to %1." })[k] ?? k
+  assert.equal(M.errorText(t, "unreachable"), "Can't reach.")
+  assert.equal(M.errorText(t, "server error 502"), "Error (502).")
+  assert.equal(M.errorText(t, "notice.exported|/tmp/a|b"), "Saved to /tmp/a|b.")
+  assert.equal(M.errorText(t, "odd thing"), "Wrong: odd thing")
+  assert.equal(M.errorText(t, undefined), "Wrong: ")
+})
+
 test("a station asks for more near the end of its queue", () => {
   assert.ok(M.needsMore(10, 7, "st"))
   assert.ok(!M.needsMore(10, 6, "st"))

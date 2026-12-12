@@ -294,6 +294,24 @@ function plain(value) {
     .replace(/&/g, "＆").replace(/</g, "‹").replace(/>/g, "›")
 }
 
+// The words for a helper error code or a notice, through `t` (a key to its
+// text). A code is the helper's own short sentence, so its key is the
+// sentence with underscores. A notice is "notice.key" or "notice.key|value".
+// A code with no key (a server's own message, yt-dlp's last line) shows as
+// itself inside the generic sentence.
+function errorText(t, code) {
+  var c = String(code === undefined || code === null ? "" : code)
+  if (c.indexOf("notice.") === 0) {
+    var parts = c.split("|")
+    return parts.length > 1 ? t(parts[0]).replace("%1", parts.slice(1).join("|")) : t(c)
+  }
+  var status = /^server error (\d+)$/.exec(c)
+  if (status) return t("error.server_error").replace("%1", status[1])
+  var key = "error." + c.replace(/ /g, "_")
+  var s = t(key)
+  return s === key ? t("error.generic").replace("%1", c) : s
+}
+
 // The key a typed character runs in the panel, or "" for none.
 var KEYS = {
   "1": "tab:now", "2": "tab:search", "3": "tab:library", "4": "tab:home", "5": "tab:explore", "6": "tab:podcasts",
@@ -316,5 +334,5 @@ if (typeof module !== "undefined") module.exports = {
   withKey: withKey, songsAround: songsAround,
   itemRows: itemRows, isSelectable: isSelectable, stepCursor: stepCursor,
   firstSelectable: firstSelectable, lastSelectable: lastSelectable, filterItems: filterItems,
-  queueIds: queueIds, needsMore: needsMore, downloadsBusy: downloadsBusy, removeAt: removeAt, moveItem: moveItem, plain: plain, keyAction: keyAction
+  queueIds: queueIds, needsMore: needsMore, downloadsBusy: downloadsBusy, removeAt: removeAt, moveItem: moveItem, plain: plain, keyAction: keyAction, errorText: errorText
 }

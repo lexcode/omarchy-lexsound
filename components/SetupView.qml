@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "../OctoModel.js" as Model
 
 // First run: connect to an Octo server with your Navidrome login. It is
 // checked against the server before it is saved (to
@@ -28,15 +29,9 @@ Item {
     busy = true
     octo.configure(urlField.text.trim(), userField.text.trim(), passwordField.text, function(ok, err) {
       root.busy = false
-      if (!ok) root.error = root.errorText(err)
+      if (!ok) root.error = Model.errorText(root.t, err)
       else passwordField.text = ""
     })
-  }
-
-  function errorText(code) {
-    var key = "error." + String(code || "").replace(/ /g, "_")
-    var s = t(key)
-    return s === key ? t("error.generic").arg(String(code || "")) : s
   }
 
   onVisibleChanged: if (visible && octo && octo.serverUrl && urlField.text === "") urlField.text = octo.serverUrl
