@@ -17,6 +17,7 @@ Item {
   property bool loading: false
   property string emptyText: ""
   property string errorText: ""
+  function t(key) { return root.tr ? root.tr.t(key) : key }
   property color foreground: Commons.Color.foreground
   property bool numbered: false       // album pages: track numbers, no covers
   property bool markCurrent: true     // highlight the song playing
@@ -151,7 +152,7 @@ Item {
     wrapMode: Text.WordWrap
     visible: root.rows.length === 0
     textFormat: Text.PlainText
-    text: root.loading ? (root.tr ? root.tr.t("state.loading") : "") : root.errorText !== "" ? root.errorText : root.emptyText
+    text: root.loading ? (root.tr ? root.tr.t("state.loading") : "") : root.errorText !== "" ? Model.errorText(root.t, root.errorText) : root.emptyText
     color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.62)
     font.family: Style.font.family
     font.pixelSize: Style.font.bodySmall

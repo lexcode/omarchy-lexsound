@@ -220,7 +220,7 @@ Network use: your Octo server, only when you use the panel or something plays; p
 | --- | --- |
 | **Can't reach the Octo server.** | Open `http://<address>:5274/admin` in a browser on this computer. Check `http://` vs `https://` and the port (`:5274` unless a reverse proxy serves Octo). From outside your home network, connect Tailscale or use your public domain. A self-signed HTTPS certificate is refused: use plain `http://` on your LAN, or a real certificate. |
 | **That address doesn't answer like an Octo server.** | The address reaches something else: the wrong port, a router page or a login page. Use Octo's address, without a path such as `/app`. |
-| **server redirected elsewhere (login proxy?)** | A login proxy (Authelia, Authentik, Cloudflare Access…) sits in front of Octo. The plugin never follows a redirect to another host. Let `/rest/` through the proxy without its login. |
+| **Octo is behind a login page** (server redirected elsewhere) | A login proxy (Authelia, Authentik, Cloudflare Access…) sits in front of Octo. The plugin never follows a redirect to another host. Let `/rest/` through the proxy without its login. |
 | **Octo refused the username or password.** | Sign in with your Navidrome login, as in Octo Player. If Navidrome checks passwords against a directory (LDAP, a reverse-proxy login), token sign-in can't work. |
 | Search finds only your library, Home has no stations or charts | The address is Navidrome's (4533), not Octo's (5274), or Octo's online search is off. Connect again with Octo's address. |
 | A kept song stays in Downloads as Failed | The row says why. Octo's dashboard (`/admin`) has its sources (Soulseek, YouTube, Lidarr) and each download's log. |

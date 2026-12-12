@@ -344,7 +344,7 @@ class SameServer(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
         if (old.scheme, old.netloc) != (new.scheme, new.netloc):
-            raise Fail("server redirected elsewhere (login proxy?)")
+            raise Fail("server redirected elsewhere")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 

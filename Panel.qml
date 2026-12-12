@@ -271,16 +271,7 @@ Panel {
       root.bar.shell.updateEntryInline(root.moduleName, entry)
   }
 
-  function errorText(code) {
-    // A notice may carry one value: "notice.key|value".
-    if (String(code).indexOf("notice.") === 0) {
-      var parts = String(code).split("|")
-      return parts.length > 1 ? strings.t(parts[0]).arg(parts.slice(1).join("|")) : strings.t(code)
-    }
-    var key = "error." + String(code || "").replace(/ /g, "_")
-    var s = strings.t(key)
-    return s === key ? strings.t("error.generic").arg(String(code || "")) : s
-  }
+  function errorText(code) { return Model.errorText(function(key) { return strings.t(key) }, code) }
 
   onOpenedChanged: {
     if (!opened) { itemMenu.close(); return }
