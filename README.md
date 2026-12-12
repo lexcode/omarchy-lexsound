@@ -157,6 +157,9 @@ mpv runs `yt-dlp` only for the YouTube addresses the widget writes itself, from 
 - **Dropped at once**: a download that turns out to be a still cover, and the sound fetched to line a video up, which only lives in a temporary folder.
 - **Matches**, in `~/.cache/omarchy-octo/videos.json`: for each song, which video it is (or that it has none) and how far it is lined up, a few hundred bytes each, never trimmed. A song whose video was deleted downloads it again without searching.
 
+- **Podcast covers**, in `~/.cache/omarchy-octo/covers/`, shared with song covers: the 800 most recently used are kept.
+- **Podcast feeds**, in `~/.cache/omarchy-octo/podcasts/`: a show you aren't subscribed to is dropped 30 days after it was last read.
+
 To clear it all, delete `~/.cache/omarchy-octo/videos/` and `videos.json`. Deleting just a song's entry from `videos.json` makes it search again.
 
 ## Podcasts
