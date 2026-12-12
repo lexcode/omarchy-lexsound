@@ -329,7 +329,7 @@ Item {
       root.stationLoading = false
       var list = ok ? (r.songs || []) : []
       if (list.length === 0 || root.localStation !== id || !root.localRunning) return
-      root.request("enqueue", { songs: list, queue: root.localQueue, index: Math.max(0, root.localIndex), mode: "end" },
+      root.request("enqueue", { songs: list, index: Math.max(0, root.localIndex), mode: "end" },
         function(ok2, r2) {
           if (ok2 && root.localStation === id) root.localQueue = r2.queue || root.localQueue
         })
@@ -620,7 +620,7 @@ Item {
     var add = function(list) {
       if (!list || list.length === 0) return
       if (!root.localRunning || root.localQueue.length === 0) { root.playSongs(list, 0); return }
-      root.request("enqueue", { songs: list, queue: root.localQueue, index: Math.max(0, root.localIndex), mode: mode },
+      root.request("enqueue", { songs: list, index: Math.max(0, root.localIndex), mode: mode },
         function(ok, r, err) {
           if (!ok) { root.say(err); return }
           root.localQueue = r.queue || root.localQueue
