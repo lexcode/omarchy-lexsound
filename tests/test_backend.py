@@ -879,9 +879,23 @@ class MixedQueue(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": d}), \
                 mock.patch.object(octo, "mpv_alive", return_value=True), \
                 mock.patch.object(octo, "mpv_command") as mpv:
-            r = octo.cmd_enqueue({"songs": [self.EP], "queue": [song], "index": 0, "mode": "next"}, self.CFG)
+            octo.persist_queue([song])
+            r = octo.cmd_enqueue({"songs": [self.EP], "index": 0, "mode": "next"}, self.CFG)
         self.assertEqual(mpv.call_args[0][0], ["loadfile", self.EP["url"], "insert-at", 1])
         self.assertEqual([q["type"] for q in r["queue"]], ["song", "episode"])
+
+    def test_enqueues_in_a_row_all_stay_in_the_queue(self):
+        song = {"type": "song", "id": "s1", "title": "Song"}
+        more = [{"type": "song", "id": "n%d" % i, "title": "N%d" % i} for i in range(3)]
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": d}), \
+                mock.patch.object(octo, "mpv_alive", return_value=True), \
+                mock.patch.object(octo, "mpv_command"):
+            octo.persist_queue([song])
+            # Each add is sent while the others are in flight, so none sees
+            # the shell's queue grow; the helper's own copy must.
+            for s in more:
+                r = octo.cmd_enqueue({"songs": [s], "index": 0, "mode": "end"}, self.CFG)
+        self.assertEqual([q["id"] for q in r["queue"]], ["s1", "n0", "n1", "n2"])
 
     def test_episodes_never_reach_octo(self):
         with mock.patch.object(octo, "call") as call:

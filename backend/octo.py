@@ -487,6 +487,14 @@ def persist_queue(queue):
         write_private(os.path.join(runtime_dir(), "queue.json"), json.dumps({"queue": queue}))
 
 
+def stored_queue():
+    try:
+        with open(os.path.join(runtime_dir(), "queue.json"), encoding="utf-8") as f:
+            return queue_arg(json.load(f), "queue")
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
 def start_queue(cfg, queue, index):
     """Plays the queue; True when that took a new mpv (the shell connects
     to it again)."""
@@ -943,9 +951,12 @@ def cmd_enqueue(args, cfg):
 
 
 def _enqueue(args, cfg):
-    """Add songs after the one playing ("next") or at the end ("end")."""
+    """Add songs after the one playing ("next") or at the end ("end").
+    The queue is the one the helper stored, not the shell's copy: several
+    adds in flight at once would each start from a stale copy and the last
+    reply would drop the others."""
     adding = queue_arg(args)
-    queue = queue_arg(args, "queue")
+    queue = stored_queue()
     if not adding:
         raise Fail("nothing to add")
     if not queue or not mpv_alive():
@@ -973,12 +984,7 @@ def cmd_persist(args, _cfg):
 
 
 def cmd_localqueue(_args):
-    try:
-        with open(os.path.join(runtime_dir(), "queue.json"), encoding="utf-8") as f:
-            data = json.load(f)
-        return {"queue": queue_arg(data, "queue")}
-    except (OSError, ValueError, AttributeError):
-        return {"queue": []}
+    return {"queue": stored_queue()}
 
 
 # --- music video ----------------------------------------------------------------
