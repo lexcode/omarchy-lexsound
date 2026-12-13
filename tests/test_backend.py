@@ -314,7 +314,48 @@ class Video(unittest.TestCase):
         self.assertGreater(sure, 0.5)
 
     def test_too_little_audio_is_not_lined_up(self):
-        self.assertEqual(octo.best_offset([0.1] * 10, [0.1] * 10, 0), (0.0, 0.0))
+        self.assertIsNone(octo.best_offset([0.1] * 10, [0.1] * 10, 0))
+
+    def test_a_failed_decode_raises(self):
+        done = subprocess.CompletedProcess([], 1, b"\0\0", b"")
+        with mock.patch.object(octo.subprocess, "run", return_value=done), self.assertRaises(octo.Fail):
+            octo.decode(["-i", "x"])
+        empty = subprocess.CompletedProcess([], 0, b"", b"")
+        with mock.patch.object(octo.subprocess, "run", return_value=empty), self.assertRaises(octo.Fail):
+            octo.decode(["-i", "x"])
+
+    def test_too_little_audio_is_not_cached_as_an_offset(self):
+        cands = self.candidates("aaaaaaaaaaa")
+        def short(*a):
+            raise octo.Fail("ffmpeg failed")
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_video(d, cands, self.SONG, line_up=short)
+            self.assertEqual((r["offset"], r["sure"]), (0.0, 0.0))
+            line_up = mock.Mock(return_value=(5.0, 0.9))
+            r = self.run_video(d, cands, self.SONG, line_up=line_up)
+            line_up.assert_called_once()
+            self.assertEqual(r["offset"], 5.0)
+
+    def test_a_download_that_fails_goes_on_to_the_next_candidate(self):
+        cands = self.candidates("aaaaaaaaaaa", "bbbbbbbbbbb")
+        def fetch(folder, vid, height=480):
+            if vid == "aaaaaaaaaaa":
+                raise octo.Fail("yt-dlp failed")
+            return self.touch(folder, vid, height)
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_video(d, cands, self.SONG, fetch=fetch)
+            self.assertEqual(r["videoId"], "bbbbbbbbbbb")
+            self.assertEqual(r["tried"], ["aaaaaaaaaaa", "bbbbbbbbbbb"])
+
+    def test_every_download_failing_is_cached_not_searched_again(self):
+        cands = self.candidates("aaaaaaaaaaa")
+        def fetch(*a):
+            raise octo.Fail("yt-dlp failed")
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(self.run_video(d, cands, self.SONG, fetch=fetch)["found"])
+            find = mock.Mock(side_effect=AssertionError("searched again"))
+            with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": d}), mock.patch.object(octo, "find_candidates", find):
+                self.assertFalse(octo.cmd_video(self.SONG, None)["found"])
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
     def test_a_still_cover_is_not_a_moving_picture(self):
