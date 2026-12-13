@@ -204,11 +204,16 @@ Item {
 
   readonly property bool localRunning: mpv.connected
   property bool localPaused: false
-  property int localIndex: -1
+  // The queue and the index it points into change together: held apart, the
+  // song playing would be the wrong one between the two assignments, and
+  // the video, lyrics and cover would reload for it.
+  property var localState: ({ queue: [], index: -1 })
+  readonly property int localIndex: localState.index
+  readonly property var localQueue: localState.queue
+  function setLocal(queue, index) { localState = { queue: queue, index: index } }
   property real localPosition: 0
   property real localDuration: 0
   property real volume: 100
-  property var localQueue: []
   property string repeatMode: "off"  // off | all | one
   property real pendingSeek: 0
   readonly property var localCurrent: localRunning && localIndex >= 0 && localIndex < localQueue.length ? localQueue[localIndex] : null
@@ -239,9 +244,8 @@ Item {
     if (root.localQueue.length === 0 && !root.starting) {
       request("localqueue", {}, function(ok, r) {
         if (!ok || !Array.isArray(r.queue)) return
-        root.localQueue = r.queue
         var i = root.localIndex
-        root.localIndex = -1
+        root.setLocal(r.queue, -1)
         if (i >= 0) root.setLocalIndex(i)
       })
     }
@@ -252,7 +256,7 @@ Item {
     if (root.lastActive === "local" && root.localIndex >= 0) root.saveLocal()
     root.saveAfterPosition = false
     root.localPaused = false
-    root.localIndex = -1
+    root.setLocal(root.localQueue, -1)
     root.localPosition = 0
     root.localDuration = 0
   }
@@ -307,8 +311,10 @@ Item {
     // Where the episode left was: the last position known, before it resets.
     var left = root.localCurrent
     if (Model.isEpisode(left) && root.localPosition > 0) root.saveEpisode(left, root.localPosition, root.localDuration)
-    root.localIndex = i
+    root.setLocal(root.localQueue, i)
     root.localPosition = 0
+    // The last song's length would go to the video lookups, which keep their answer.
+    root.localDuration = 0
     var track = root.localCurrent
     if (!track) return
     if (!Model.isEpisode(track)) root.scrobble(track.id, false)
@@ -331,7 +337,7 @@ Item {
       if (list.length === 0 || root.localStation !== id || !root.localRunning) return
       root.request("enqueue", { songs: list, index: Math.max(0, root.localIndex), mode: "end" },
         function(ok2, r2) {
-          if (ok2 && root.localStation === id) root.localQueue = r2.queue || root.localQueue
+          if (ok2 && root.localStation === id) root.setLocal(r2.queue || root.localQueue, root.localIndex)
         })
     })
   }
@@ -562,13 +568,20 @@ Item {
     root.pauseApp()
     // Each episode watched or listened to, as last chosen.
     songs = songs.map(root.withWatch)
+    // Set before the request, as mpv may load the file before the reply; put
+    // back if it fails, or what keeps playing would seek and extend wrongly.
+    var oldSeek = root.pendingSeek, oldStation = root.localStation
     root.pendingSeek = opts.position > 1 ? opts.position : 0
     root.localStation = opts.station || ""
     request("play", { songs: songs, index: index || 0, shuffle: opts.shuffle === true }, function(ok, r, err) {
       root.starting = false
-      if (!ok) { root.lastError = err; root.say(err); return }
-      root.localQueue = Array.isArray(r.queue) ? r.queue : []
-      root.localIndex = -1
+      if (!ok) {
+        root.pendingSeek = oldSeek
+        root.localStation = oldStation
+        root.lastError = err; root.say(err)
+        return
+      }
+      root.setLocal(Array.isArray(r.queue) ? r.queue : [], -1)
       // A new mpv (one that can stream took over): connected to again.
       if (mpv.connected && r.fresh !== true) root.setLocalIndex(Number(r.index) || 0)
       else root.connectMpv()
@@ -623,8 +636,8 @@ Item {
       root.request("enqueue", { songs: list, index: Math.max(0, root.localIndex), mode: mode },
         function(ok, r, err) {
           if (!ok) { root.say(err); return }
-          root.localQueue = r.queue || root.localQueue
-          if (r.fresh === true) { root.localIndex = -1; root.connectMpv() }
+          if (r.fresh === true) { root.setLocal(r.queue || root.localQueue, -1); root.connectMpv() }
+          else root.setLocal(r.queue || root.localQueue, root.localIndex)
           root.say(mode === "next" ? "notice.playingNext" : "notice.added")
           root.saveServerSoon()
         })
@@ -646,8 +659,7 @@ Item {
     if (source !== "local" || index < 0 || index >= localQueue.length || index === localIndex) return
     send(["playlist-remove", index])
     var q = Model.removeAt(localQueue, index)
-    if (index < localIndex) localIndex--
-    localQueue = q
+    setLocal(q, index < localIndex ? localIndex - 1 : localIndex)
     request("persist", { queue: q }, null)
     saveServerSoon()
   }
@@ -660,8 +672,7 @@ Item {
     if (from === cur) cur = to
     else if (from < cur && to >= cur) cur--
     else if (from > cur && to <= cur) cur++
-    localQueue = Model.moveItem(localQueue, from, to)
-    localIndex = cur
+    setLocal(Model.moveItem(localQueue, from, to), cur)
     request("persist", { queue: localQueue }, null)
     saveServerSoon()
   }
