@@ -32,6 +32,14 @@ function isOctoApp(identity, desktopEntry) {
   return /^octo( player)?$/i.test(String(identity || "").trim()) || /^octo([-.]|$)/i.test(String(desktopEntry || ""))
 }
 
+// A player that could be Octo's web app: a browser, or an app installed from
+// one. Any other player (Spotify, a desktop client) is never looked up in the
+// server's queue, which would cost a few calls on every track change.
+function couldBeWebOcto(identity, desktopEntry) {
+  var s = String(identity || "") + " " + String(desktopEntry || "")
+  return /(^|[^a-z])(chrom(e|ium)|firefox|librewolf|floorp|zen|brave|vivaldi|opera|edge|helium|thorium|epiphany|falkon|qutebrowser|orion|safari|browser)([^a-z]|$)/i.test(s)
+}
+
 // Title and artist folded so a player's MPRIS text matches the
 // server's: case, accents, punctuation and spacing differences go.
 function fold(value) {
@@ -335,7 +343,7 @@ function keyAction(text) {
 if (typeof module !== "undefined") module.exports = {
   GLYPHS: GLYPHS, isEpisode: isEpisode, serverQueue: serverQueue, episodeState: episodeState, resumeAt: resumeAt,
   podcastInput: podcastInput, toPlayTime: toPlayTime, toAudioTime: toAudioTime,
-  isMpvIdentity: isMpvIdentity, isOctoApp: isOctoApp, fold: fold, matchSong: matchSong, indexOfId: indexOfId, pickSource: pickSource,
+  isMpvIdentity: isMpvIdentity, isOctoApp: isOctoApp, couldBeWebOcto: couldBeWebOcto, fold: fold, matchSong: matchSong, indexOfId: indexOfId, pickSource: pickSource,
   formatTime: formatTime, clamp: clamp,
   VIDEO_HEIGHT_RANGE: VIDEO_HEIGHT_RANGE, VIDEO_KEEP_RANGE: VIDEO_KEEP_RANGE, EPISODE_KEEP_RANGE: EPISODE_KEEP_RANGE, lyricIndex: lyricIndex, sectionRows: sectionRows,
   withKey: withKey, songsAround: songsAround,
