@@ -313,6 +313,11 @@ function plain(value) {
 // sentence with underscores. A notice is "notice.key" or "notice.key|value".
 // A code with no key (a server's own message, yt-dlp's last line) shows as
 // itself inside the generic sentence.
+// The menu's rows over the playlists carry "pl:" and the playlist's id; the
+// new playlist is the empty id. Both ends use these, so the format is kept here.
+function pickAction(id) { return "pl:" + id }
+function pickedPlaylist(action) { return String(action).indexOf("pl:") === 0 ? String(action).slice(3) : null }
+
 function errorText(t, code) {
   var c = String(code === undefined || code === null ? "" : code)
   if (c.indexOf("notice.") === 0) {
@@ -349,5 +354,6 @@ if (typeof module !== "undefined") module.exports = {
   withKey: withKey, songsAround: songsAround,
   itemRows: itemRows, isSelectable: isSelectable, stepCursor: stepCursor,
   firstSelectable: firstSelectable, lastSelectable: lastSelectable, filterItems: filterItems,
-  queueIds: queueIds, needsMore: needsMore, downloadsBusy: downloadsBusy, removeAt: removeAt, moveItem: moveItem, plain: plain, keyAction: keyAction, errorText: errorText
+  queueIds: queueIds, needsMore: needsMore, downloadsBusy: downloadsBusy, removeAt: removeAt, moveItem: moveItem, plain: plain, keyAction: keyAction, errorText: errorText,
+  pickAction: pickAction, pickedPlaylist: pickedPlaylist
 }

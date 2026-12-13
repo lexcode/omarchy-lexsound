@@ -11,6 +11,13 @@ const mod = { exports: {} }
 new Function("module", source)(mod)
 const M = mod.exports
 
+test("a playlist choice round-trips, and the new playlist is the empty id", () => {
+  assert.equal(M.pickedPlaylist(M.pickAction("p1")), "p1")
+  assert.equal(M.pickedPlaylist(M.pickAction("")), "")
+  assert.equal(M.pickedPlaylist("play"), null)
+  assert.equal(M.pickedPlaylist("pl"), null)
+})
+
 test("fold evens out case, accents and punctuation", () => {
   assert.equal(M.fold("Beyoncé — Halo (Live)"), "beyonce halo live")
   assert.equal(M.fold("  Go   Easy "), "go easy")

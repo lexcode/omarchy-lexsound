@@ -222,11 +222,15 @@ Item {
     })
   }
 
+  // The helper keeps this many songs of a list; a longer queue is saved cut.
+  readonly property int playlistSongLimit: 500
+
   function createPlaylist(name, items) {
     var ids = songIds(items)
     if (ids.length === 0) { say("notice.nothingToSave"); return }
-    request("playlistcreate", { name: name, ids: ids }, function(ok, r, err) {
-      root.say(ok ? "notice.playlistCreated|" + name : err)
+    var cut = ids.length > playlistSongLimit
+    request("playlistcreate", { name: name, ids: ids.slice(0, playlistSongLimit) }, function(ok, r, err) {
+      root.say(ok ? (cut ? "notice.playlistCreatedCut|" : "notice.playlistCreated|") + name : err)
       if (ok) root.playlistsChanged()
     })
   }

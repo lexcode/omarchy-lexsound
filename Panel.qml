@@ -149,13 +149,13 @@ Panel {
   }
 
   // The playlist picker, then what was chosen in it.
-  function runPlaylistAction(action, req) {
-    var songs = req.songs
-    if (action === "pl:new") octo.createPlaylist(req.name, songs)
-    else octo.addToPlaylist(req.playlists.filter(function(p) { return "pl:" + p.id === action })[0], songs)
+  function runPlaylistAction(picked, req) {
+    if (picked === "") octo.createPlaylist(req.name, req.songs)
+    else octo.addToPlaylist(req.playlists.filter(function(p) { return p.id === picked })[0], req.songs)
   }
 
   function pickPlaylist(req, songs, name) {
+    octo.say("notice.loadingPlaylists")
     octo.request("library", { kind: "playlists" }, function(ok, r, err) {
       if (!ok) { octo.say(err); return }
       itemMenu.show({ item: req.item, playlists: r.items || [], songs: songs, name: name })
@@ -164,9 +164,10 @@ Panel {
 
   function runMenuAction(action, req) {
     var it = req.item
-    if (action.indexOf("pl:") === 0) { runPlaylistAction(action, req); keyCatcher.forceActiveFocus(); return }
+    var picked = Model.pickedPlaylist(action)
+    if (picked !== null) { runPlaylistAction(picked, req); keyCatcher.forceActiveFocus(); return }
     if (action === "addToPlaylist") { pickPlaylist(req, [it], it.title); return }
-    if (action === "saveQueue") {
+    if (action === "queueToPlaylist") {
       octo.createPlaylist(strings.t("playlist.queueName") + " " + Qt.formatDate(new Date(), "yyyy-MM-dd"), octo.queue)
     } else if (action === "play") octo.playItem(it)
     else if (action === "shuffle") octo.playItem(it, { shuffle: true })
