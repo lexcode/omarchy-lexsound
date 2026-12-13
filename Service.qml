@@ -1213,8 +1213,11 @@ Item {
   Timer {
     interval: 1000
     repeat: true
-    // A pinned video follows the position too, panel closed or not.
-    running: (root.watchers > 0 || root.videoPinned || root.videoWindowOpen) && root.playing
+    // A pinned video follows the position too, panel closed or not. So does
+    // local playback: skip, previous and replacing an episode all act on
+    // localPosition, and a stale one saves the wrong place or picks the wrong
+    // way, which a bar scroll or an IPC command does with the panel closed.
+    running: (root.watchers > 0 || root.videoPinned || root.videoWindowOpen || root.source === "local") && root.playing
     triggeredOnStart: true
     onTriggered: {
       if (root.source === "local") root.send(["get_property", "time-pos"], root.reqPosition)
