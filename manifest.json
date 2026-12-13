@@ -5,8 +5,11 @@
   "version": "1.5.0",
   "author": "lexcode",
   "license": "MIT",
-  "description": "Your Octo music server in a bar panel: search your library and everything Octo finds online, Made for you, stations and charts, keep songs into your library, queue and lyrics. Follows Octo Player when it plays on this computer, and hands playback over between them.",
-  "kinds": ["service", "bar-widget"],
+  "description": "Your Octo music server in a bar panel: search your library and everything Octo finds online, podcasts and music videos, Made for you, stations and charts, keep songs into your library, queue and lyrics. Follows Octo Player when it plays on this computer, and hands playback over between them.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
   "keepLoaded": true,
   "entryPoints": {
     "service": "Service.qml",
@@ -14,7 +17,7 @@
   },
   "barWidget": {
     "displayName": "Octo",
-    "description": "Octo music: what plays here or in Octo Player, search, your library, Home and Explore. Click for the panel, middle-click to play or pause, scroll to skip.",
+    "description": "Octo music and podcasts: what plays here or in Octo Player, search, your library, Home and Explore, music videos. Click for the panel, middle-click to play or pause, scroll to skip.",
     "category": "Media",
     "allowMultiple": false,
     "defaultSection": "right",
@@ -23,7 +26,9 @@
       "maxLabelWidth": 200,
       "videos": true,
       "videoHeight": 480,
-      "videoKeep": 60
+      "videoKeep": 60,
+      "videoSource": "both",
+      "episodeVideoKeep": 1
     },
     "schema": [
       {
@@ -51,6 +56,18 @@
         "defaultValue": true
       },
       {
+        "key": "videoSource",
+        "type": "enum",
+        "label": "Where videos come from",
+        "options": [
+          "download",
+          "both",
+          "stream"
+        ],
+        "defaultValue": "both",
+        "description": "download: videos download before they play. both: a watched podcast episode's sound streams at once while its picture downloads. stream: nothing is downloaded; the video streams in a window of its own."
+      },
+      {
         "key": "videoHeight",
         "type": "integer",
         "label": "Video quality (lines)",
@@ -69,6 +86,16 @@
         "max": 500,
         "step": 5,
         "defaultValue": 60
+      },
+      {
+        "key": "episodeVideoKeep",
+        "type": "integer",
+        "label": "Podcast videos kept on disk",
+        "description": "The podcast episodes watched most recently stay on disk; an hour-long one is about 170 MB at 480p.",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "defaultValue": 1
       }
     ]
   }

@@ -254,3 +254,21 @@ test("a watched episode's position is kept in its audio's time", () => {
   assert.equal(M.toAudioTime({ ...ep, duration: 0 }, 1100), 1100)
   assert.equal(M.toPlayTime(null, 5), 5)
 })
+
+test("the manifest, the model and the helper agree on the video settings", () => {
+  const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8")).barWidget
+  const py = readFileSync(join(root, "backend", "octo.py"), "utf8")
+  const helper = name => py.match(new RegExp("^" + name + " = \\((\\d+), (\\d+)\\)", "m")).slice(1).map(Number)
+  const ranges = { videoHeight: [M.VIDEO_HEIGHT_RANGE, "VIDEO_HEIGHT_RANGE"], videoKeep: [M.VIDEO_KEEP_RANGE, "VIDEO_KEEP_RANGE"],
+                   episodeVideoKeep: [M.EPISODE_KEEP_RANGE, "EPISODE_KEEP_RANGE"] }
+  for (const [key, [range, pyName]] of Object.entries(ranges)) {
+    const entry = manifest.schema.find(s => s.key === key)
+    assert.ok(entry, key + " is in the manifest's schema")
+    assert.deepEqual([entry.min, entry.max], range, key + " in the manifest")
+    assert.deepEqual(helper(pyName), range, key + " in the helper")
+    assert.equal(entry.defaultValue, manifest.defaults[key], key + " default")
+  }
+  assert.deepEqual(Object.keys(manifest.defaults).sort(), manifest.schema.map(s => s.key).sort())
+  const source = manifest.schema.find(s => s.key === "videoSource")
+  assert.ok(source.options.includes(manifest.defaults.videoSource))
+})

@@ -94,6 +94,12 @@ function formatTime(seconds) {
   return m + ":" + rs
 }
 
+// The video settings' bounds: the manifest, the README and the helper's own
+// clamps (VIDEO_*_RANGE in backend/octo.py) say the same; tests/model.test.mjs checks.
+var VIDEO_HEIGHT_RANGE = [240, 1080]
+var VIDEO_KEEP_RANGE = [5, 500]
+var EPISODE_KEEP_RANGE = [1, 20]
+
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)) }
 
 // The line of synced lyrics at `position` seconds: the last one started.
@@ -330,7 +336,8 @@ if (typeof module !== "undefined") module.exports = {
   GLYPHS: GLYPHS, isEpisode: isEpisode, serverQueue: serverQueue, episodeState: episodeState, resumeAt: resumeAt,
   podcastInput: podcastInput, toPlayTime: toPlayTime, toAudioTime: toAudioTime,
   isMpvIdentity: isMpvIdentity, isOctoApp: isOctoApp, fold: fold, matchSong: matchSong, indexOfId: indexOfId, pickSource: pickSource,
-  formatTime: formatTime, clamp: clamp, lyricIndex: lyricIndex, sectionRows: sectionRows,
+  formatTime: formatTime, clamp: clamp,
+  VIDEO_HEIGHT_RANGE: VIDEO_HEIGHT_RANGE, VIDEO_KEEP_RANGE: VIDEO_KEEP_RANGE, EPISODE_KEEP_RANGE: EPISODE_KEEP_RANGE, lyricIndex: lyricIndex, sectionRows: sectionRows,
   withKey: withKey, songsAround: songsAround,
   itemRows: itemRows, isSelectable: isSelectable, stepCursor: stepCursor,
   firstSelectable: firstSelectable, lastSelectable: lastSelectable, filterItems: filterItems,

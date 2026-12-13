@@ -1001,7 +1001,9 @@ def cmd_localqueue(_args):
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 VIDEO_SAME = 1.5             # seconds: lengths this close need no lining up
 VIDEO_KEEP = 60              # videos kept on disk, the oldest played go first
-VIDEO_KEEP_MIN = 5           # fewer, and fetching the next song could drop the one playing
+VIDEO_KEEP_RANGE = (5, 500)  # fewer, and fetching the next song could drop the one playing
+VIDEO_HEIGHT_RANGE = (240, 1080)
+EPISODE_KEEP_RANGE = (1, 20)
 VIDEO_HEIGHT = 480           # lines the clip has at most, unless the settings say otherwise
 VIDEO_TRIES = 3              # candidates downloaded at most, looking for a moving one
 VIDEO_BAD = ("live", "ao vivo", "en vivo", "cover", "lyric", "letra", "reaction", "karaoke",
@@ -1336,8 +1338,8 @@ def cmd_video(args, cfg):
     artist, title, key = video_key(args)
     song_id = maybe_id(args.get("id"))
     duration = number(args.get("duration"), 0, 24 * 3600)
-    height = setting_number(args.get("height"), VIDEO_HEIGHT, 144, 2160)
-    keep = setting_number(args.get("keep"), VIDEO_KEEP, VIDEO_KEEP_MIN, 1000)
+    height = setting_number(args.get("height"), VIDEO_HEIGHT, *VIDEO_HEIGHT_RANGE)
+    keep = setting_number(args.get("keep"), VIDEO_KEEP, *VIDEO_KEEP_RANGE)
     refresh = bool(args.get("refresh"))
     # Streamed (the settings' Stream): found and lined up, never downloaded,
     # so not checked to be a moving picture either.
@@ -1459,7 +1461,7 @@ def cmd_videowindow(args):
         video_window_command(["quit"])
         return {}
     url = youtube_stream(args.get("videoId"))
-    height = setting_number(args.get("height"), VIDEO_HEIGHT, 144, 2160)
+    height = setting_number(args.get("height"), VIDEO_HEIGHT, *VIDEO_HEIGHT_RANGE)
     start = number(args.get("start"), 0, 48 * 3600)
     if video_window_command(["loadfile", url, "replace", -1, "start=%d,pause=yes" % start]):
         return {"socket": video_socket_path()}
@@ -2202,8 +2204,8 @@ def cmd_episodevideo(args):
         raise Fail("bad id")
     title, show = text(args.get("title"), 300), text(args.get("show"), 300)
     duration = number(args.get("duration"), 0, 48 * 3600)
-    height = setting_number(args.get("height"), VIDEO_HEIGHT, 144, 2160)
-    keep = setting_number(args.get("keep"), EPISODE_VIDEO_KEEP, 1, 20)
+    height = setting_number(args.get("height"), VIDEO_HEIGHT, *VIDEO_HEIGHT_RANGE)
+    keep = setting_number(args.get("keep"), EPISODE_VIDEO_KEEP, *EPISODE_KEEP_RANGE)
     refresh = bool(args.get("refresh"))
     fetch = args.get("fetch") if args.get("fetch") in ("av", "v", "none") else "av"
     private_dir(cache_dir())

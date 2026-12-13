@@ -490,7 +490,7 @@ class Video(unittest.TestCase):
             self.run_video(d, cands, dict(self.SONG, height=99999), fetch=fetch)
             self.run_video(d, cands, dict(self.SONG, height="junk"), fetch=fetch)
         self.assertEqual(heights[:2], [720, 720])
-        self.assertEqual(heights[2:], [2160, 480])
+        self.assertEqual(heights[2:], [1080, 480])
         self.assertIn("height<=720", octo.video_format(720))
 
     def test_two_asks_for_one_song_download_it_once(self):
@@ -525,7 +525,7 @@ class Video(unittest.TestCase):
                 os.utime(p, (i, i))
             with mock.patch.object(octo, "prune_videos", wraps=octo.prune_videos) as prune:
                 self.run_video(d, self.candidates("aaaaaaaaaaa"), dict(self.SONG, keep=1))
-            self.assertEqual(prune.call_args[0][1], octo.VIDEO_KEEP_MIN)
+            self.assertEqual(prune.call_args[0][1], octo.VIDEO_KEEP_RANGE[0])
 
 
 RSS = b"""<?xml version="1.0" encoding="UTF-8"?>
