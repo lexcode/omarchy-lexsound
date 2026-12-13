@@ -767,7 +767,9 @@ Item {
         // may as well be a video in another tab.
         if (!best) { best = p; bestTrack = null }
         unknown = p
-      } else if (p.isPlaying && !unknown) {
+      } else if (p.isPlaying && !unknown && Model.couldBeWebOcto(p.identity, p.desktopEntry)) {
+        // Only a browser (or an app from one) might be Octo's web app; Spotify
+        // and the like are left alone, with no lookups at all.
         unknown = p
       }
     }

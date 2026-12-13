@@ -41,6 +41,15 @@ test("Octo Player is known by its MPRIS identity", () => {
   assert.ok(!M.isOctoApp("mpv", "mpv"))
 })
 
+test("couldBeWebOcto says which players are worth a lookup", () => {
+  for (const [id, entry] of [["Google Chrome", "google-chrome"], ["Chromium", ""], ["Mozilla Firefox", "firefox"],
+                             ["Brave", "brave-browser"], ["", "chrome-abcdef-Default"], ["Microsoft Edge", "microsoft-edge"]])
+    assert.ok(M.couldBeWebOcto(id, entry), id || entry)
+  for (const [id, entry] of [["Spotify", "spotify"], ["Strawberry", "org.strawberrymusicplayer"], ["mpv", "mpv"],
+                             ["Rhythmbox", ""], ["Amberol", "io.bassi.Amberol"], ["", ""]])
+    assert.ok(!M.couldBeWebOcto(id, entry), id || entry)
+})
+
 test("own mpv is never taken for another player", () => {
   assert.ok(M.isMpvIdentity("mpv", ""))
   assert.ok(M.isMpvIdentity("mpv Media Player", ""))
