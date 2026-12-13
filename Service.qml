@@ -1092,11 +1092,11 @@ Item {
     videosEnabled = s.videos !== false
     videoSource = ["download", "both", "stream"].indexOf(s.videoSource) >= 0 ? s.videoSource : "both"
     var h = parseInt(s.videoHeight, 10)
-    videoHeight = h > 0 ? Model.clamp(h, 144, 2160) : 480
+    videoHeight = h > 0 ? Model.clamp(h, Model.VIDEO_HEIGHT_RANGE[0], Model.VIDEO_HEIGHT_RANGE[1]) : 480
     var k = parseInt(s.videoKeep, 10)
-    videoKeep = k > 0 ? Model.clamp(k, 5, 1000) : 60
+    videoKeep = k > 0 ? Model.clamp(k, Model.VIDEO_KEEP_RANGE[0], Model.VIDEO_KEEP_RANGE[1]) : 60
     var e = parseInt(s.episodeVideoKeep, 10)
-    episodeVideoKeep = e > 0 ? Model.clamp(e, 1, 20) : 1
+    episodeVideoKeep = e > 0 ? Model.clamp(e, Model.EPISODE_KEEP_RANGE[0], Model.EPISODE_KEEP_RANGE[1]) : 1
   }
 
   // cb(ok, result, error). `extra.refresh` turns the clip down for the next.
