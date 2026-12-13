@@ -1202,6 +1202,9 @@ def decode(src_args, data=None):
                              input=data, capture_output=True, timeout=60)
     except (FileNotFoundError, subprocess.TimeoutExpired):
         raise Fail("ffmpeg failed")
+    # A failed or empty decode would look like silence, and be lined up as such.
+    if out.returncode != 0 or not out.stdout:
+        raise Fail("ffmpeg failed")
     return out.stdout
 
 
@@ -1217,11 +1220,15 @@ def line_up(cfg, song_id, video_id, diff):
     data, _ = fetch(api_url(cfg, "stream", {"id": song_id, "format": "mp3", "maxBitRate": 128}),
                     40 * 1024 * 1024)
     song = envelope(decode(["-i", "pipe:0"], data))
-    return best_offset(song, clip, diff)
+    found = best_offset(song, clip, diff)
+    if found is None:
+        raise Fail("ffmpeg failed")
+    return found
 
 
 def best_offset(song, clip, diff):
-    """Seconds `clip` runs ahead of `song` (two envelopes), and how sure (0-1).
+    """Seconds `clip` runs ahead of `song` (two envelopes), and how sure (0-1);
+    None when there is too little audio to tell.
 
     Extra length is nearly always an intro or an outro, so the clip runs ahead
     by between 0 and the difference in length, give or take 5 s. Songs repeat
@@ -1230,7 +1237,7 @@ def best_offset(song, clip, diff):
     start = int(10 * ENV_FPS)
     probe = song[start:start + int(60 * ENV_FPS)]      # a minute, from 10 s in
     if len(probe) < 20 * ENV_FPS or len(clip) < 20 * ENV_FPS:
-        return 0.0, 0.0
+        return None
     norm = math.sqrt(sum(x * x for x in probe)) or 1.0
     low, high = int((min(0, diff) - 5) * ENV_FPS), int((max(0, diff) + 5) * ENV_FPS) + 1
     scores = []
@@ -1345,11 +1352,16 @@ def cmd_video(args, cfg):
         if valid and not stream and hit.get("unchecked") and hit.get("found"):
             # Found while streaming: checked now it is downloaded, and a
             # still cover is turned down for the next best.
-            mp4 = fetch_video(folder, hit["videoId"], height)
-            if is_moving(mp4):
+            try:
+                mp4 = fetch_video(folder, hit["videoId"], height)
+                moving = is_moving(mp4)
+            except Fail:
+                mp4, moving = None, False              # can't be fetched: the next best
+            if moving:
                 hit.pop("unchecked")
             else:
-                os.unlink(mp4)
+                if mp4:
+                    os.unlink(mp4)
                 hit["rejected"] = list(hit.get("rejected") or []) + [hit["videoId"]]
                 hit["tried"] = []
                 refresh = True
@@ -1364,9 +1376,13 @@ def cmd_video(args, cfg):
                     hit.update(found=True, videoId=c["id"], title=c["title"], channel=c["artist"],
                                videoDuration=c["duration"], score=c["score"], unchecked=True)
                     break
-                mp4 = fetch_video(folder, c["id"], height)
                 hit["tried"].append(c["id"])
-                if is_moving(mp4):
+                try:
+                    mp4 = fetch_video(folder, c["id"], height)
+                    moving = is_moving(mp4)
+                except Fail:
+                    continue                           # blocked or failing: the next candidate
+                if moving:
                     hit.update(found=True, videoId=c["id"], title=c["title"], channel=c["artist"],
                                videoDuration=c["duration"], score=c["score"])
                     break
@@ -1383,11 +1399,14 @@ def cmd_video(args, cfg):
                 if vdur and abs(vdur - duration) <= VIDEO_SAME:
                     hit["offset"], hit["sure"] = 0.0, 1.0
                 elif song_id:
-                    hit["offset"], hit["sure"] = line_up(cfg, song_id, hit["videoId"], vdur - duration)
+                    try:
+                        hit["offset"], hit["sure"] = line_up(cfg, song_id, hit["videoId"], vdur - duration)
+                    except Fail:
+                        pass                           # unknown, not zero: the next request tries again
             result.update(offset=hit.get("offset", 0.0), sure=hit.get("sure", 0.0))
-            if not stream:
-                result["path"] = fetch_video(folder, hit["videoId"], height)
         save_video_hit(path, key, hit)
+        if hit["found"] and not stream:
+            result["path"] = fetch_video(folder, hit["videoId"], height)
     return result
 
 
