@@ -200,6 +200,39 @@ Item {
     })
   }
 
+  // ---- playlists of your own -------------------------------------------------
+
+  // The songs of a list of rows; podcast episodes are the widget's own, so
+  // they are left out.
+  function songIds(items) {
+    var ids = []
+    for (var i = 0; i < (items || []).length; i++) {
+      var it = items[i]
+      if (it && it.type === "song" && it.id && !Model.isEpisode(it)) ids.push(it.id)
+    }
+    return ids
+  }
+
+  function addToPlaylist(playlist, items) {
+    var ids = songIds(items)
+    if (ids.length === 0 || !playlist || !playlist.id) { say("notice.nothingToSave"); return }
+    request("playlistadd", { id: playlist.id, ids: ids }, function(ok, r, err) {
+      root.say(ok ? "notice.addedToPlaylist|" + playlist.title : err)
+      if (ok) root.playlistsChanged()
+    })
+  }
+
+  function createPlaylist(name, items) {
+    var ids = songIds(items)
+    if (ids.length === 0) { say("notice.nothingToSave"); return }
+    request("playlistcreate", { name: name, ids: ids }, function(ok, r, err) {
+      root.say(ok ? "notice.playlistCreated|" + name : err)
+      if (ok) root.playlistsChanged()
+    })
+  }
+
+  signal playlistsChanged()
+
   // ---- local player (mpv) --------------------------------------------------------
 
   readonly property bool localRunning: mpv.connected

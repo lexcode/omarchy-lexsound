@@ -139,6 +139,49 @@ class SaveQueue(unittest.TestCase):
         self.assertEqual(call.call_args.kwargs["id"], ["ok1", "ok2"])
 
 
+class PlaylistEdits(unittest.TestCase):
+    cfg = ("https://m", "u", "k")
+
+    def test_create_sends_name_and_songs(self):
+        with mock.patch.object(octo, "call", return_value={"playlist": {"id": "p1", "name": "Mine"}}) as call:
+            r = octo.cmd_playlistcreate({"name": " Mine\n", "ids": ["s1", "s2"]}, self.cfg)
+        self.assertEqual(call.call_args.args[1], "createPlaylist")
+        self.assertEqual(call.call_args.kwargs, {"name": "Mine", "songId": ["s1", "s2"]})
+        self.assertEqual(r["playlist"]["id"], "p1")
+
+    def test_create_needs_a_name_and_songs(self):
+        with mock.patch.object(octo, "call") as call:
+            with self.assertRaises(octo.Fail):
+                octo.cmd_playlistcreate({"name": "  ", "ids": ["s1"]}, self.cfg)
+            with self.assertRaises(octo.Fail):
+                octo.cmd_playlistcreate({"name": "x", "ids": []}, self.cfg)
+        call.assert_not_called()
+
+    def test_episodes_and_bad_ids_never_reach_octo(self):
+        episode = "ep-abc123"
+        with mock.patch.object(octo, "call") as call:
+            for bad in (episode, "../bad"):
+                with self.assertRaises(octo.Fail):
+                    octo.cmd_playlistcreate({"name": "x", "ids": ["s1", bad]}, self.cfg)
+                with self.assertRaises(octo.Fail):
+                    octo.cmd_playlistadd({"id": "p1", "ids": [bad]}, self.cfg)
+        call.assert_not_called()
+
+    def test_add_updates_a_playlist_of_the_listeners(self):
+        with mock.patch.object(octo, "call", return_value={"playlist": {"id": "p1", "name": "Mine"}}) as call:
+            r = octo.cmd_playlistadd({"id": "p1", "ids": ["s1"]}, self.cfg)
+        self.assertEqual(call.call_args.args[1], "updatePlaylist")
+        self.assertEqual(call.call_args.kwargs, {"playlistId": "p1", "songIdToAdd": ["s1"]})
+        self.assertEqual(r["added"], 1)
+
+    def test_octo_made_playlists_stay_read_only(self):
+        for entry in ({"id": "p1", "octoList": "chart"}, {"id": "p1", "readonly": True}):
+            with mock.patch.object(octo, "call", return_value={"playlist": entry}) as call:
+                with self.assertRaisesRegex(octo.Fail, "read only"):
+                    octo.cmd_playlistadd({"id": "p1", "ids": ["s1"]}, self.cfg)
+            self.assertEqual(call.call_count, 1)  # only the look, no update
+
+
 class Redirects(unittest.TestCase):
     """The token is in the query: it must not follow a redirect to another
     host (a login proxy)."""

@@ -44,6 +44,15 @@ Item {
     })
   }
 
+  // A playlist was made or added to: the list is fetched again.
+  Connections {
+    target: root.octo
+    function onPlaylistsChanged() {
+      delete root.loaded.playlists
+      if (root.active && root.kind === "playlists") root.load("playlists", true)
+    }
+  }
+
   function loadMore() {
     var have = loaded.albums
     if (!have || !have.more || loadingKind === "albums") return
