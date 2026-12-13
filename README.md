@@ -11,6 +11,7 @@ Octo's octopus in the bar (a note and the song while one plays, a pause sign whi
 - **Now**: the song playing, here or in Octo Player, with seek, volume, like, shuffle and repeat, then the queue or synced lyrics.
 - **Search**: your library first, then the artists, albums and songs Octo finds online. Anything found online plays straight away, streamed by Octo.
 - **Keep** (`L` on a song found online): Octo downloads it into your library. Whole albums work too. Follow it under Library → Downloads.
+- **Playlists of your own**: add a song to one from its menu, start a new one, or save the queue as one. Octo's own lists stay read-only.
 - **Library**: your playlists, liked songs, albums, artists, recently played, and downloads.
 - **Home**: Made for you (Liked Songs, New Releases, Rediscover, Deep Cuts), your stations, popular right now, recently played, recently added and most played.
 - **Explore**: charts, Octo's genre and decade lists, albums to explore and genres.

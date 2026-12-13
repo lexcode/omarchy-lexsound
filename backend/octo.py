@@ -905,6 +905,34 @@ def cmd_playqueue(_args, cfg):
     }
 
 
+def song_ids(values, limit=500):
+    """The song ids out of what the shell sent: a bad id fails the request, so
+    a playlist is never saved short of what was asked for."""
+    ids = [safe_id(not_episode(v)) for v in as_list(values)[:limit]]
+    if not ids:
+        raise Fail("nothing to save")
+    return ids
+
+
+def cmd_playlistcreate(args, cfg):
+    name = text(args.get("name"), 120).strip()
+    if not name:
+        raise Fail("bad name")
+    r = call(cfg, "createPlaylist", name=name, songId=song_ids(args.get("ids")))
+    return {"playlist": playlist(r.get("playlist")) or {"type": "playlist", "title": name}}
+
+
+def cmd_playlistadd(args, cfg):
+    pid = safe_id(args.get("id"))
+    ids = song_ids(args.get("ids"))
+    # Octo's own lists (charts, stations, made for you) are not the listener's to change.
+    head = playlist(call(cfg, "getPlaylist", id=pid).get("playlist")) or {}
+    if head.get("octo") or head.get("readonly"):
+        raise Fail("read only")
+    call(cfg, "updatePlaylist", playlistId=pid, songIdToAdd=ids)
+    return {"added": len(ids)}
+
+
 def cmd_savequeue(args, cfg):
     queue = [maybe_id(i) for i in as_list(args.get("ids"))]
     queue = [i for i in queue if i and not is_episode_id(i)]
@@ -2321,6 +2349,8 @@ COMMANDS = {
     "scrobble": cmd_scrobble,
     "playqueue": cmd_playqueue,
     "savequeue": cmd_savequeue,
+    "playlistcreate": cmd_playlistcreate,
+    "playlistadd": cmd_playlistadd,
     "play": cmd_play,
     "enqueue": cmd_enqueue,
     "persist": cmd_persist,

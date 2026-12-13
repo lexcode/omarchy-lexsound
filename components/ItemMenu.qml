@@ -49,11 +49,22 @@ Rectangle {
     return { type: "action", id: id, title: t("menu." + id), glyph: glyph }
   }
 
+  // Choosing "Add to playlist…" shows this menu again over the listener's
+  // playlists (request.playlists), the new one first.
+  function pickActions() {
+    var a = [{ type: "action", id: Model.pickAction(""), title: t("menu.newPlaylist"), glyph: "\u{F0415}" }]
+    var lists = request.playlists || []
+    for (var i = 0; i < lists.length; i++)
+      a.push({ type: "action", id: Model.pickAction(lists[i].id), title: String(lists[i].title || ""), glyph: "\u{F0CB8}" })
+    return a
+  }
+
   readonly property var actions: {
     var it = item
     if (!it || !octo) return []
     var a = []
     var type = it.type
+    if (request && request.playlists) return pickActions()
     if (type === "download") return a
     if (type === "podcast") {
       octo.podcastRevision
@@ -91,6 +102,8 @@ Rectangle {
       else if (it.external === true) a.push(action(type === "album" ? "keepAlbum" : "keep", "\u{F0419}"))
       else a.push(action("like", "\u{F02D1}"))
     }
+    if (type === "song") a.push(action("addToPlaylist", "\u{F0CB8}"))
+    if (type === "song" && request && request.queueIndex >= 0) a.push(action("queueToPlaylist", "\u{F0193}"))
     if (type === "song" && it.albumId) a.push(action("goAlbum", "\u{F0025}"))
     if ((type === "song" || type === "album") && it.artistId) a.push(action("goArtist", "\u{F0803}"))
     if (collection && !(request && request.page)) a.push(action("open", "\u{F0142}"))
