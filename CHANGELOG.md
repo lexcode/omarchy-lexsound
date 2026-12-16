@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 - A new icon of the plugin's own in the bar, in place of Octo's octopus.
 - Keeping a song on a server set to **Stream only** now says it was added as a link, not that Octo is downloading it.
