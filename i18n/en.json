@@ -158,7 +158,7 @@
   "notice.linked": "Added to your library as a link: this server doesn't download songs.",
   "setup.title": "Connect to your music server",
   "setup.hint": "Your Navidrome address (port 4533) or your Octo address (port 5274), and your login.",
-  "setup.url": "http://192.168.1.20:5274",
+  "setup.url": "http://192.168.1.20:4533",
   "setup.username": "Username",
   "setup.connect": "Connect",
   "setup.checking": "Checking…",
