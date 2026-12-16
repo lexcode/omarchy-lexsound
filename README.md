@@ -1,43 +1,43 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Octo for Omarchy" width="691">
+  <img src="docs/banner.png" alt="lexsound" width="691">
 </p>
 
-> Your [Octo](https://github.com/winters27/octo) music server in the Omarchy bar. Search your library and everything Octo finds online, keep what you like, and hand playback over from Octo Player without opening a browser.
+> A player for your [Navidrome](https://www.navidrome.org/) server in the Omarchy bar, which also works with [Octo](https://github.com/winters27/octo) servers. Search your library, play, keep your place in podcasts, and watch the music video, without opening a browser.
 
-**Server:** [winters27/octo](https://github.com/winters27/octo)
+**Servers:** [Navidrome](https://www.navidrome.org/) · [Octo](https://github.com/winters27/octo)
 
-[![tests](https://github.com/lexcode/omarchy-octo/actions/workflows/test.yml/badge.svg)](https://github.com/lexcode/omarchy-octo/actions/workflows/test.yml)
-[![version](https://img.shields.io/github/manifest-json/v/lexcode/omarchy-octo?label=version)](CHANGELOG.md)
+[![tests](https://github.com/lexcode/omarchy-lexsound/actions/workflows/test.yml/badge.svg)](https://github.com/lexcode/omarchy-lexsound/actions/workflows/test.yml)
+[![version](https://img.shields.io/github/manifest-json/v/lexcode/omarchy-lexsound?label=version)](CHANGELOG.md)
 [![omarchy](https://img.shields.io/badge/omarchy-shell%20plugin-blue)](https://omarchy.org)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-## Why Octo for Omarchy
+## Why lexsound
 
-Octo Player and the web player give your server a window of its own. On an Omarchy desktop, this plugin adds what a window doesn't: your music in the bar, a key away, working alongside Octo Player.
+A web player or a desktop app gives your server a window of its own. On an Omarchy desktop, this plugin adds what a window doesn't: your music in the bar, a key away.
 
-The plugin's icon (a note and the song while one plays, a pause sign while it's paused) opens a keyboard-driven panel with what you'd reach for in Octo's own apps:
+The plugin's icon (a note and the song while one plays, a pause sign while it's paused) opens a keyboard-driven panel. What an Octo server adds is marked **Octo**:
 
 - **Now**: the song playing, here or in Octo Player, with seek, volume, like, shuffle and repeat, then the queue or synced lyrics.
-- **Search**: your library first, then the artists, albums and songs Octo finds online. Anything found online plays straight away, streamed by Octo.
-- **Keep** (`L` on a song found online): Octo downloads it into your library. Whole albums work too. Follow it under Library → Downloads. A server set to **Stream only** saves a link instead, and the widget says so.
-- **Playlists of your own**: add a song to one from its menu, start a new one, or save the queue as one. Octo's own lists stay read-only.
+- **Search**: your library. **Octo**: also the artists, albums and songs it finds online, which play straight away.
+- **Keep** (**Octo**; `L` on a song found online): the server downloads it into your library. Whole albums work too. Follow it under Library → Downloads. A server set to **Stream only** saves a link instead, and the widget says so.
+- **Playlists of your own**: add a song to one from its menu, start a new one, or save the queue as one. Read-only playlists aren't offered.
 - **Library**: your playlists, liked songs, albums, artists, recently played, and downloads.
-- **Home**: Made for you (Liked Songs, New Releases, Rediscover, Deep Cuts), your stations, popular right now, recently played, recently added and most played.
-- **Explore**: charts, Octo's genre and decade lists, albums to explore and genres.
+- **Home**: recently played, recently added and most played. **Octo**: Made for you (Liked Songs, New Releases, Rediscover, Deep Cuts), your stations and popular right now.
+- **Explore**: albums to explore and genres. **Octo**: charts and its genre and decade lists.
 - **Pages** for albums, artists (top songs, with the ones you don't have yet, and albums), playlists, stations, charts and genres, with Play, Shuffle and Like or Keep.
-- **Stations keep going**: play one and the widget asks Octo for its next songs as the queue runs out.
+- **Stations keep going** (**Octo**): play one and the widget asks for its next songs as the queue runs out.
 - **Music videos**: on Now, the song's official video from YouTube plays above it, muted and in step with the music. See [Music videos](#music-videos).
 - **Podcasts**: subscribe by feed address, OPML or a search, browse a show's episodes and play them in the same player, picking up where you left off. See [Podcasts](#podcasts).
 
 <p align="center">
-  <img src="preview.png" alt="The Octo panel open under its bar widget: the song's music video playing above it, its controls and the queue" width="420">
+  <img src="preview.png" alt="The panel open under its bar widget: the song's music video playing above it, its controls and the queue" width="420">
 </p>
 
 ## Screenshots
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshot-search.png" alt="Search tab: typing radiohead shows artists, albums and songs"><br><b>Search</b><br><sub>Your library first, then what Octo finds online</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshot-search.png" alt="Search tab: typing radiohead shows artists, albums and songs"><br><b>Search</b><br><sub>Your library first; with Octo, what it finds online</sub></td>
     <td align="center" width="33%"><img src="docs/screenshot-library.png" alt="Library tab on Liked: play all, shuffle and the liked songs"><br><b>Library</b><br><sub>Playlists, liked, albums, artists, recent, downloads</sub></td>
     <td align="center" width="33%"><img src="docs/screenshot-home.png" alt="Home tab: shuffle my library, Made for you, stations and popular right now"><br><b>Home</b><br><sub>Made for you, stations and what's popular</sub></td>
   </tr>
@@ -51,58 +51,68 @@ The plugin's icon (a note and the song while one plays, a pause sign while it's 
 ## In sync with Octo Player
 
 - **Octo Player playing on this computer.** The widget shows its song live (position, cover, queue, lyrics), and its buttons, media keys and scroll wheel control Octo Player. Octo Player publishes its song over MPRIS, and the widget knows it by name.
-- **Playing here.** Songs play in mpv, and the queue is saved to your Octo server, so apps that read the saved queue show the same song.
+- **Playing here.** Songs play in mpv, and the queue is saved to your server, so apps that read the saved queue show the same song.
 - **One player at a time.** Start something in Octo Player and the widget's player pauses. Start something in the panel and Octo Player pauses.
 - **Play here** (or `c`) moves what plays in Octo Player, or last played on another device, to this computer, from the same song and second.
 
-## Before you start: an Octo server
+## Before you start: a server
 
-This plugin is a client. It plays music from an [Octo](https://github.com/winters27/octo) server that you host yourself, either Octo's own music server or Octo in front of [Navidrome](https://www.navidrome.org/). It doesn't work without one. Octo's [Get started](https://github.com/winters27/octo#get-started) sets one up with Docker (`./install.sh`), with or without a Navidrome you already run.
+This plugin is a client. It plays music from a server that you host yourself: [Navidrome](https://www.navidrome.org/), or [Octo](https://github.com/winters27/octo), which adds music found online, stations, charts and downloads. It doesn't work without one.
 
-The address the plugin needs is Octo's, port **5274**, not Navidrome's own (4533): pointed at Navidrome you get your library and nothing from Octo.
-
-| Octo runs | Address to use |
+| The server runs | Address to use (Navidrome `4533`, Octo `5274`) |
 | --- | --- |
-| On this computer | `http://localhost:5274` |
-| On another machine at home | `http://192.168.1.20:5274` (its LAN address) |
-| Away from home, over [Tailscale](https://tailscale.com) | `http://<machine name>:5274` or its `100.x` address |
+| On this computer | `http://localhost:4533` |
+| On another machine at home | `http://192.168.1.20:4533` (its LAN address) |
+| Away from home, over [Tailscale](https://tailscale.com) | `http://<machine name>:4533` or its `100.x` address |
 | Behind your own domain and reverse proxy | `https://music.example.com` |
 
-Outside your own network, use HTTPS or Tailscale.
+Outside your own network, use HTTPS or Tailscale. With Octo in front of Navidrome, use Octo's address: pointed at Navidrome you get your library and nothing from Octo.
 
-Sign in with your **Navidrome** username and password, or your **Octo** account on Octo's own music server: the same login as Octo Player.
+Sign in with your **Navidrome** username and password, or your account on Octo's own music server.
 
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/lexcode/omarchy-octo.git --enable
+omarchy plugin add https://github.com/lexcode/omarchy-lexsound.git --enable
 ```
 
-The plugin's icon appears in the bar. Click it and connect with the server's address and your login. It is checked against the server and saved to `~/.config/omarchy-octo/config.json` (mode 600). It never goes into the plugin folder and never appears on a command line. The password itself never goes over the network: each request carries a salted token (Subsonic token authentication), a new one every time.
+The plugin's icon appears in the bar. Click it and connect with the server's address and your login. It is checked against the server and saved to `~/.config/lexsound/config.json` (mode 600). It never goes into the plugin folder and never appears on a command line. The password itself never goes over the network: each request carries a salted token (Subsonic token authentication), a new one every time.
 
 To open it from the keyboard, see [Keybindings and scripts](#keybindings-and-scripts).
 
-Update with `omarchy plugin update lexcode.octo`.
+Update with `omarchy plugin update lexcode.lexsound`.
 
 ### Dependencies
 
 On the computer: everything ships with Omarchy: `python3` (standard library only, no packages), `mpv`, the shell, and for music videos `yt-dlp`, `ffmpeg` and Qt Multimedia.
 
-On the server: Octo, on its own or with Navidrome. Against a plain Navidrome the plugin works as a library player, without Octo's search online, stations, charts and downloads.
+On the server: Navidrome or Octo.
 
-## Remove
+### Coming from "Octo for Omarchy"
 
-Stop Octo's player first (it keeps playing on its own after the shell restarts), then remove the plugin:
+The plugin was renamed, and its id changed from `lexcode.octo` to `lexcode.lexsound`, so `omarchy plugin update` can't carry it over. Remove it and add it again:
 
 ```bash
 omarchy-shell octo stop
 omarchy plugin remove lexcode.octo
+omarchy plugin add https://github.com/lexcode/omarchy-lexsound.git --enable
 ```
 
-Your server address and login, podcasts and episode progress stay in `~/.config/omarchy-octo/` and covers in `~/.cache/omarchy-octo/`, so reinstalling signs you straight back in. To delete them as well:
+Your login, podcasts, episode progress and cached videos move to the new folders the first time it runs. Then change `octo` to `lexsound` in any keybinding or script of yours (see [Keybindings and scripts](#keybindings-and-scripts)). Widget settings start from the defaults; copy them across in `~/.config/omarchy/shell.json` if you changed any.
+
+## Remove
+
+Stop the plugin's player first (it keeps playing on its own after the shell restarts), then remove the plugin:
 
 ```bash
-rm -rf ~/.config/omarchy-octo ~/.cache/omarchy-octo
+omarchy-shell lexsound stop
+omarchy plugin remove lexcode.lexsound
+```
+
+Your server address and login, podcasts and episode progress stay in `~/.config/lexsound/` and covers in `~/.cache/lexsound/`, so reinstalling signs you straight back in. To delete them as well:
+
+```bash
+rm -rf ~/.config/lexsound ~/.cache/lexsound
 ```
 
 ## Use
@@ -143,20 +153,20 @@ The widget looks for the song's own video on YouTube Music and plays it above th
 - **Out of step?** The arrows on hover, or `[` and `]`, move the video back or ahead half a second, and the song keeps that. When the widget isn't sure it lined a video up, the controls stay up and say so.
 - **On YouTube.** The YouTube button opens the clip in your browser, where the song is.
 - **Hide it.** The video button beside the song's menu, or `v`, hides it for now; it is still fetched, so showing it again is instant.
-- **Pin it.** The pin, on hover, puts the video in a corner of the screen, over every window, and it stays there when the panel closes. It plays each song's video as it starts and hides for a song that has none. On hover: the same controls, the next corner, and unpin. It goes away when the music stops. `omarchy-shell octo pinVideo` pins or unpins it from a keybinding, and `omarchy-shell octo videoCorner` moves it.
+- **Pin it.** The pin, on hover, puts the video in a corner of the screen, over every window, and it stays there when the panel closes. It plays each song's video as it starts and hides for a song that has none. On hover: the same controls, the next corner, and unpin. It goes away when the music stops. `omarchy-shell lexsound pinVideo` pins or unpins it from a keybinding, and `omarchy-shell lexsound videoCorner` moves it.
 
 ### Settings
 
 The gear at the end of the panel's tabs opens Settings: music videos on or off, where they come from, their quality, and how many stay on disk, songs' and podcast episodes' apart. They are saved to the widget's entry in `~/.config/omarchy/shell.json`, where they can also be set by hand:
 
 ```json
-{ "id": "lexcode.octo", "videos": false, "videoSource": "both", "videoHeight": 720, "videoKeep": 60, "episodeVideoKeep": 1 }
+{ "id": "lexcode.lexsound", "videos": false, "videoSource": "both", "videoHeight": 720, "videoKeep": 60, "episodeVideoKeep": 1 }
 ```
 
 | Key | Default | |
 | --- | --- | --- |
 | `videos` | `true` | Off, nothing is looked up on YouTube or downloaded, and Now shows no video. |
-| `videoSource` | `both` | Where videos come from. `download`: downloaded before they play; a watched podcast episode waits for its whole video. `both`: a watched episode's sound streams from YouTube at once while its picture downloads for Now; songs' videos download as with `download`, their sound being Octo's anyway. `stream`: nothing is downloaded; the video streams in a window of its own, floating over the others in the pinned video's corner, and a watched episode's sound streams too. A song's streamed video is still lined up with it (its sound is fetched for that and dropped) but can't be checked to be more than a still cover. A change applies to what plays next. |
+| `videoSource` | `both` | Where videos come from. `download`: downloaded before they play; a watched podcast episode waits for its whole video. `both`: a watched episode's sound streams from YouTube at once while its picture downloads for Now; songs' videos download as with `download`, their sound coming from your server anyway. `stream`: nothing is downloaded; the video streams in a window of its own, floating over the others in the pinned video's corner, and a watched episode's sound streams too. A song's streamed video is still lined up with it (its sound is fetched for that and dropped) but can't be checked to be more than a still cover. A change applies to what plays next. |
 | `videoHeight` | `480` | 240 to 1080. A video already downloaded at another quality is downloaded again at the new one when it plays next. |
 | `videoKeep` | `60` | 5 to 500, the ones played most recently. |
 | `episodeVideoKeep` | `1` | 1 to 20, the podcast episodes watched most recently. An hour-long one is about 170 MB at 480p. |
@@ -167,18 +177,18 @@ mpv runs `yt-dlp` only for the YouTube addresses the widget writes itself, from 
 
 ### What stays on disk
 
-- **Videos**, in `~/.cache/omarchy-octo/videos/`, one `.mp4` a song (at 480p, no sound, about 10 MB; at 1080p about four times that). The 60 played most recently are kept (see [Settings](#settings)), about 600 MB at 480p: each time one plays it counts as new again, and when a song is looked up for the first time the rest are deleted. There is no time limit; a video you play often stays.
+- **Videos**, in `~/.cache/lexsound/videos/`, one `.mp4` a song (at 480p, no sound, about 10 MB; at 1080p about four times that). The 60 played most recently are kept (see [Settings](#settings)), about 600 MB at 480p: each time one plays it counts as new again, and when a song is looked up for the first time the rest are deleted. There is no time limit; a video you play often stays.
 - **Dropped at once**: a download that turns out to be a still cover, and the sound fetched to line a video up, which only lives in a temporary folder.
-- **Matches**, in `~/.cache/omarchy-octo/videos.json`: for each song, which video it is (or that it has none) and how far it is lined up, a few hundred bytes each, never trimmed. A song whose video was deleted downloads it again without searching.
+- **Matches**, in `~/.cache/lexsound/videos.json`: for each song, which video it is (or that it has none) and how far it is lined up, a few hundred bytes each, never trimmed. A song whose video was deleted downloads it again without searching.
 
-- **Podcast covers**, in `~/.cache/omarchy-octo/covers/`, shared with song covers: the 800 most recently used are kept.
-- **Podcast feeds**, in `~/.cache/omarchy-octo/podcasts/`: a show you aren't subscribed to is dropped 30 days after it was last read.
+- **Podcast covers**, in `~/.cache/lexsound/covers/`, shared with song covers: the 800 most recently used are kept.
+- **Podcast feeds**, in `~/.cache/lexsound/podcasts/`: a show you aren't subscribed to is dropped 30 days after it was last read.
 
-To clear it all, delete `~/.cache/omarchy-octo/videos/` and `videos.json`. Deleting just a song's entry from `videos.json` makes it search again.
+To clear it all, delete `~/.cache/lexsound/videos/` and `videos.json`. Deleting just a song's entry from `videos.json` makes it search again.
 
 ## Podcasts
 
-Neither Octo's own server nor Navidrome implements podcasts, so the widget handles podcasts itself: it reads each show's feed (RSS or Atom) straight from where the show publishes it, and plays the episodes in the same player as your music. Octo never hears of them: episodes are never liked, scrobbled, kept, or saved to Octo's queue.
+Neither Navidrome nor Octo implements podcasts, so the widget handles podcasts itself: it reads each show's feed (RSS or Atom) straight from where the show publishes it, and plays the episodes in the same player as your music. The server never hears of them: episodes are never liked, scrobbled, kept, or saved to its queue.
 
 - **Subscribe.** On the Podcasts tab (`6`, then `/` for its field), paste a feed address (`https://…`) and press Enter. The feed is read first; an address that isn't a podcast is refused. Or type a podcast's name to search Apple's podcast directory, and open a result to subscribe from its page.
 - **OPML.** Type the path of an OPML file (`~/Downloads/podcasts.opml`) and press Enter to subscribe to every feed in it. **Export OPML** saves yours to `~/podcasts.opml`.
@@ -192,28 +202,28 @@ What leaves the computer: requests to each show's feed host, for its feed, artwo
 
 What leaves the computer for **Watch video**: the show's name and the episode's title, searched on YouTube, and the stream or download of the video found, all with `yt-dlp`.
 
-On disk: your podcasts in `~/.config/omarchy-octo/podcasts.json` and where you are in each episode in `~/.config/omarchy-octo/podcast-progress.json` (both mode 600); read feeds in `~/.cache/omarchy-octo/podcasts/`, and artwork with the covers. Episode videos are in `~/.cache/omarchy-octo/episode-videos/` (at 480p, about 170 MB an hour for the picture alone, more with the sound), only the most recent (`episodeVideoKeep`), and which video each episode has in `episode-videos.json`.
+On disk: your podcasts in `~/.config/lexsound/podcasts.json` and where you are in each episode in `~/.config/lexsound/podcast-progress.json` (both mode 600); read feeds in `~/.cache/lexsound/podcasts/`, and artwork with the covers. Episode videos are in `~/.cache/lexsound/episode-videos/` (at 480p, about 170 MB an hour for the picture alone, more with the sound), only the most recent (`episodeVideoKeep`), and which video each episode has in `episode-videos.json`.
 
 ## Keybindings and scripts
 
-Omarchy's media keys control the player Omarchy's media switcher has picked, and the volume keys set the system volume. Octo's own player isn't one of the players that switcher sees, so to control Octo from anywhere, bind its commands in `~/.config/hypr/bindings.lua`:
+Omarchy's media keys control the player Omarchy's media switcher has picked, and the volume keys set the system volume. The plugin's own player isn't one of the players that switcher sees, so to control it from anywhere, bind its commands in `~/.config/hypr/bindings.lua`:
 
 ```lua
-o.rebind("SUPER + SHIFT + M", "Octo", { panel = "lexcode.octo" })  -- the panel, on Omarchy's Music key
-o.bind("SUPER + CTRL + M", "Octo play/pause", { ipc = "octo.playPause" }, { locked = true })
-o.bind("SUPER + CTRL + BRACKETRIGHT", "Octo volume up", { ipc = "octo.volumeUp" }, { locked = true, repeating = true })
-o.bind("SUPER + CTRL + BRACKETLEFT", "Octo volume down", { ipc = "octo.volumeDown" }, { locked = true, repeating = true })
+o.rebind("SUPER + SHIFT + M", "lexsound", { panel = "lexcode.lexsound" })  -- the panel, on Omarchy's Music key
+o.bind("SUPER + CTRL + M", "lexsound play/pause", { ipc = "lexsound.playPause" }, { locked = true })
+o.bind("SUPER + CTRL + BRACKETRIGHT", "lexsound volume up", { ipc = "lexsound.volumeUp" }, { locked = true, repeating = true })
+o.bind("SUPER + CTRL + BRACKETLEFT", "lexsound volume down", { ipc = "lexsound.volumeDown" }, { locked = true, repeating = true })
 ```
 
 Any key works; check what's free with `omarchy menu keybindings --print`. The same commands work from a script or a terminal:
 
 ```bash
-omarchy-shell octo playPause          # also: next, previous, stop, shuffle, continueHere
-omarchy-shell octo volumeUp           # or volumeDown: 5% a press
-omarchy-shell octo setVolume 40       # 0-100
-omarchy-shell octo pinVideo           # pin the music video to the screen, or unpin it
-omarchy-shell octo videoCorner        # move the pinned video to the next corner
-omarchy-shell octo status             # what plays, as JSON
+omarchy-shell lexsound playPause          # also: next, previous, stop, shuffle, continueHere
+omarchy-shell lexsound volumeUp           # or volumeDown: 5% a press
+omarchy-shell lexsound setVolume 40       # 0-100
+omarchy-shell lexsound pinVideo           # pin the music video to the screen, or unpin it
+omarchy-shell lexsound videoCorner        # move the pinned video to the next corner
+omarchy-shell lexsound status             # what plays, as JSON
 ```
 
 ## How it works
@@ -226,21 +236,21 @@ omarchy-shell octo status             # what plays, as JSON
 | `OctoModel.js` | Pure helpers (matching, rows, formatting), tested with node. |
 | `backend/octo.py` | The only code that talks to the server, and to podcast feeds. A worker that starts on demand and exits after 3 idle minutes. Standard library only, with bounded responses, checked ids and plain text. |
 
-Network use: your Octo server, only when you use the panel or something plays; podcast feed hosts and Apple's directory, only from the Podcasts tab or while an episode plays (see [Podcasts](#podcasts)). While the panel is open and Octo plays elsewhere, it looks at the server's queue every 30 seconds; while Library → Downloads shows a download on its way, every 4 seconds. Nothing polls while the panel is closed. Covers are cached in `~/.cache/omarchy-octo`.
+Network use: your server, only when you use the panel or something plays; podcast feed hosts and Apple's directory, only from the Podcasts tab or while an episode plays (see [Podcasts](#podcasts)). While the panel is open and music plays elsewhere, it looks at the server's queue every 30 seconds; while Library → Downloads shows a download on its way, every 4 seconds. Nothing polls while the panel is closed. Covers are cached in `~/.cache/lexsound`.
 
 ## Troubleshooting
 
 | You see | Try |
 | --- | --- |
-| **Can't reach the Octo server.** | Open `http://<address>:5274/admin` in a browser on this computer. Check `http://` vs `https://` and the port (`:5274` unless a reverse proxy serves Octo). From outside your home network, connect Tailscale or use your public domain. A self-signed HTTPS certificate is refused: use plain `http://` on your LAN, or a real certificate. |
-| **That address doesn't answer like an Octo server.** | The address reaches something else: the wrong port, a router page or a login page. Use Octo's address, without a path such as `/app`. |
-| **Octo is behind a login page** (server redirected elsewhere) | A login proxy (Authelia, Authentik, Cloudflare Access…) sits in front of Octo. The plugin never follows a redirect to another host. Let `/rest/` through the proxy without its login. |
-| **Octo refused the username or password.** | Sign in with your Navidrome login (your Octo account on Octo's own server), as in Octo Player. If Navidrome checks passwords against a directory (LDAP, a reverse-proxy login), token sign-in can't work. |
-| Search finds only your library, Home has no stations or charts | The address is Navidrome's (4533), not Octo's (5274), or Octo's online search is off. Connect again with Octo's address. |
+| **Can't reach the server.** | Open `http://<address>:<port>` in a browser on this computer. Check `http://` vs `https://` and the port (`:4533` or `:5274` unless a reverse proxy serves it). From outside your home network, connect Tailscale or use your public domain. A self-signed HTTPS certificate is refused: use plain `http://` on your LAN, or a real certificate. |
+| **That address doesn't answer like a Navidrome or Octo server.** | The address reaches something else: the wrong port, a router page or a login page. Use the server's address, without a path such as `/app`. |
+| **The server is behind a login page** (server redirected elsewhere) | A login proxy (Authelia, Authentik, Cloudflare Access…) sits in front of it. The plugin never follows a redirect to another host. Let `/rest/` through the proxy without its login. |
+| **The server refused the username or password.** | Sign in with your Navidrome login, or your account on Octo's own server. If Navidrome checks passwords against a directory (LDAP, a reverse-proxy login), token sign-in can't work. |
+| On Octo, search finds only your library and Home has no stations or charts | The address is Navidrome's (4533), not Octo's (5274), or Octo's online search is off. Connect again with Octo's address. |
 | A kept song stays in Downloads as Failed | The row says why. Octo's dashboard (`/admin`) has its sources (Soulseek, YouTube, Lidarr) and each download's log. |
 | **mpv didn't start.** / no sound | Run `mpv --version`. Check the output device with Omarchy's audio panel (`SUPER + CTRL + A`). |
 | The widget doesn't follow Octo Player | It follows Octo Player on this computer. From another device, open the panel and press **Play here** (`c`). |
-| Something else | Run any helper command from a terminal to see the full error, for example `python3 ~/.config/omarchy/plugins/lexcode.octo/backend/octo.py search '{"q": "love"}'`. |
+| Something else | Run any helper command from a terminal to see the full error, for example `python3 ~/.config/omarchy/plugins/lexcode.lexsound/backend/octo.py search '{"q": "love"}'`. |
 
 ## Develop
 
@@ -253,3 +263,5 @@ python3 backend/octo.py search '{"q": "love"}'          # any helper command, fr
 ## License
 
 MIT.
+
+lexsound is an independent project, not made or endorsed by the authors of Navidrome or Octo. Their names are used only to say which servers it works with.

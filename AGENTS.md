@@ -1,6 +1,6 @@
-# Octo for Omarchy: conventions
+# lexsound: conventions
 
-A plugin for the Omarchy shell (Quickshell, QML) with a Python helper. `scripts/test.sh` runs every test that needs no server or shell (`python3 -m unittest` and `node --test`); it must pass before a commit, and CI runs it on every PR. QML has no automated tests: restart the shell (`omarchy-restart-shell`) to see a QML change, and say in the PR what still needs someone to look at in a running shell.
+A player for Navidrome that also works with Octo servers: a plugin for the Omarchy shell (Quickshell, QML) with a Python helper. `scripts/test.sh` runs every test that needs no server or shell (`python3 -m unittest` and `node --test`); it must pass before a commit, and CI runs it on every PR. QML has no automated tests: restart the shell (`omarchy-restart-shell`) to see a QML change, and say in the PR what still needs someone to look at in a running shell.
 
 ## How it fits together
 
