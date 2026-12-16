@@ -615,8 +615,11 @@ def cmd_library(args, cfg):
     kind = args.get("kind")
     offset = number(args.get("offset"), 0, 100000)
     if kind == "playlists":
-        # Only the listener's own: Octo's lists show on Home and Explore.
-        return {"items": [p for p in all_playlists(cfg) if not p["octo"]]}
+        # Only the listener's own: Octo's lists show on Home and Explore. To
+        # add songs to, a read-only one is left out too: it would refuse them.
+        writable = args.get("writable") is True
+        return {"items": [p for p in all_playlists(cfg)
+                          if not p["octo"] and not (writable and p["readonly"])]}
     if kind == "downloads":
         r = call(cfg, "getAcquisitions").get("acquisitions") or {}
         return {"items": items(r.get("acquisition"), download, 200)}

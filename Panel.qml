@@ -156,7 +156,7 @@ Panel {
 
   function pickPlaylist(req, songs, name) {
     octo.say("notice.loadingPlaylists")
-    octo.request("library", { kind: "playlists" }, function(ok, r, err) {
+    octo.request("library", { kind: "playlists", writable: true }, function(ok, r, err) {
       if (!ok) { octo.say(err); return }
       itemMenu.show({ item: req.item, playlists: r.items || [], songs: songs, name: name })
     })
