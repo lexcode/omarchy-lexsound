@@ -13,9 +13,9 @@
 
 ## Why Octo for Omarchy
 
-Octo's apps and web player cover phones and browsers. On an Omarchy desktop, that still means another window to find every time you want to skip a song or look something up.
+Octo Player and the web player give your server a window of its own. On an Omarchy desktop, this plugin adds what a window doesn't: your music in the bar, a key away, working alongside Octo Player.
 
-This plugin puts it in the bar. The plugin's icon (a note and the song while one plays, a pause sign while it's paused) opens a keyboard-driven panel with what you'd reach for in Octo's own apps:
+The plugin's icon (a note and the song while one plays, a pause sign while it's paused) opens a keyboard-driven panel with what you'd reach for in Octo's own apps:
 
 - **Now**: the song playing, here or in Octo Player, with seek, volume, like, shuffle and repeat, then the queue or synced lyrics.
 - **Search**: your library first, then the artists, albums and songs Octo finds online. Anything found online plays straight away, streamed by Octo.
