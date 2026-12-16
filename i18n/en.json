@@ -126,6 +126,7 @@
   "video.corner": "Move to the next corner",
   "source.app": "Playing in %1",
   "source.remote": "Last played on %1 on another device",
+  "source.remoteUnknown": "Last played on another device",
   "menu.play": "Play",
   "menu.addToPlaylist": "Add to playlist…",
   "menu.queueToPlaylist": "Save the queue as a playlist",
