@@ -90,7 +90,9 @@ On the server: Navidrome or Octo.
 
 ### Coming from "Octo for Omarchy"
 
-The plugin was renamed, and its id changed from `lexcode.octo` to `lexcode.lexsound`, so `omarchy plugin update` can't carry it over. Remove it and add it again:
+The plugin was renamed, and its id changed from `lexcode.octo` to `lexcode.lexsound`, so `omarchy plugin update` can't carry it over. Remove it and add it again.
+
+Removing it also deletes its widget settings, so first note any you changed, under `lexcode.octo` in `~/.config/omarchy/shell.json`. Then run:
 
 ```bash
 omarchy-shell octo stop
@@ -98,9 +100,9 @@ omarchy plugin remove lexcode.octo
 omarchy plugin add https://github.com/lexcode/omarchy-lexsound.git --enable
 ```
 
-If you already ran `omarchy plugin update lexcode.octo`, the widget has left the bar: run the `remove` and `add` lines above. If music is still playing, stop it with `pkill -f 'omarchy-octo/mpv.sock'`.
+If you already ran `omarchy plugin update lexcode.octo`, the widget has left the bar: run the `remove` and `add` lines above. If music is still playing, stop it with `pkill -f 'omarchy-octo/(mpv|video)\.sock'`.
 
-Your login, podcasts, episode progress and cached videos move to the new folders the first time it runs. Then change `octo` to `lexsound` in any keybinding or script of yours (see [Keybindings and scripts](#keybindings-and-scripts)). Widget settings start from the defaults; copy them across in `~/.config/omarchy/shell.json` if you changed any.
+Your login, podcasts, episode progress and cached videos move to the new folders the first time it runs. Then change `octo` to `lexsound` in any keybinding or script of yours (see [Keybindings and scripts](#keybindings-and-scripts)). Widget settings start from the defaults: set the ones you noted again, under `lexcode.lexsound` in `~/.config/omarchy/shell.json`.
 
 ## Remove
 
