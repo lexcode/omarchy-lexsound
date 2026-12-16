@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "lexcode.lexsound",
   "name": "lexsound",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "author": "lexcode",
   "license": "MIT",
   "description": "A player for your Navidrome server in a bar panel, which also works with Octo servers: your library, queue and lyrics, podcasts and music videos; with Octo, what it finds online, stations, charts and keeping songs. Follows Octo Player when it plays on this computer.",
