@@ -18,13 +18,13 @@ Reply:    {"id": 7, "ok": true, "result": {...}}  or  {"id": 7, "ok": false, "er
 
 Octo speaks the Subsonic API (/rest/*.view) with its own extensions on top:
 songs found online beside the library, stations, Made for you lists, charts,
-and downloads of what you keep. It signs in with the Navidrome login, sent as
+and downloads of what you keep. It signs in with the Navidrome or Octo login, sent as
 a salted token (md5(password + salt), a new salt each request), never the
 password itself.
 
 Config (mode 600, outside the plugin folder so the password never lands in it):
   ~/.config/omarchy-octo/config.json
-  {"url": "http://octo.local:5274", "username": "<Navidrome user>", "password": "<password>"}
+  {"url": "http://octo.local:5274", "username": "<user>", "password": "<password>"}
 
 Playback runs in mpv, started here and then driven by the shell over mpv's
 JSON IPC socket. Stream URLs carry a token, so they only ever go to mpv in a
