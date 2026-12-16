@@ -328,6 +328,39 @@ class Player(unittest.TestCase):
         self.assertEqual([s["id"] for s in r["songs"]], ["new1", "new2", "old1", "old2"])
 
 
+class Volume(unittest.TestCase):
+    """The volume chosen while nothing played is what a new mpv starts at."""
+
+    def started_with(self, alive=False, command=None, **args):
+        up = [alive]
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(octo, "runtime_dir", return_value=tmp), \
+                mock.patch.object(octo, "persist_queue"), \
+                mock.patch.object(octo, "stored_queue", return_value=[]), \
+                mock.patch.object(octo, "mpv_alive", side_effect=lambda: up[0]), \
+                mock.patch.object(octo, "mpv_command"), \
+                mock.patch.object(octo.subprocess, "Popen",
+                                  side_effect=lambda *a, **k: up.__setitem__(0, True) or mock.Mock()) as popen:
+            (command or octo.cmd_play)(dict(args, songs=[{"id": "1", "type": "song"}]), ("https://m", "u", "k"))
+        if not popen.called:
+            return None
+        return [a for a in popen.call_args[0][0] if a.startswith("--volume")]
+
+    def test_a_new_mpv_starts_at_the_chosen_volume(self):
+        self.assertEqual(self.started_with(volume=40), ["--volume=40"])
+        self.assertEqual(self.started_with(volume=0), ["--volume=0"])
+        self.assertEqual(self.started_with(volume=500), ["--volume=130"])
+
+    def test_adding_to_an_empty_queue_starts_at_it_too(self):
+        self.assertEqual(self.started_with(command=octo.cmd_enqueue, volume=40), ["--volume=40"])
+
+    def test_no_choice_leaves_mpv_its_own(self):
+        self.assertEqual(self.started_with(), [])
+
+    def test_a_running_mpv_keeps_its_volume(self):
+        self.assertIsNone(self.started_with(alive=True, volume=40))
+
+
 class Worker(unittest.TestCase):
     def test_unknown_command_is_an_error_not_a_crash(self):
         with self.assertRaises(octo.Fail):

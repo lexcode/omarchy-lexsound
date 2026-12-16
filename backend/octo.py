@@ -513,14 +513,15 @@ def stored_queue():
         return []
 
 
-def start_queue(cfg, queue, index):
+def start_queue(cfg, queue, index, volume=None):
     """Plays the queue; True when that took a new mpv (the shell connects
-    to it again)."""
+    to it again). `volume` is for a new one only: a running mpv keeps its
+    own."""
     with PLAYER_LOCK:
-        return _start_queue(cfg, queue, index)
+        return _start_queue(cfg, queue, index, volume)
 
 
-def _start_queue(cfg, queue, index):
+def _start_queue(cfg, queue, index, volume):
     if not queue:
         raise Fail("nothing to play")
     index = max(0, min(index, len(queue) - 1))
@@ -551,9 +552,12 @@ def _start_queue(cfg, queue, index):
         os.unlink(socket_path())
     except FileNotFoundError:
         pass
+    # Unless one was chosen, mpv's own setting (mpv.conf) stands.
+    level = setting_number(volume, None, 0, 130)
     proc = subprocess.Popen(
         [
             "mpv",
+            *([] if level is None else ["--volume=%d" % level]),
             "--no-video",
             "--audio-display=no",
             "--no-terminal",
@@ -1017,7 +1021,7 @@ def cmd_play(args, cfg):
     if args.get("shuffle"):
         random.shuffle(queue)
         index = 0
-    fresh = start_queue(cfg, queue, index)
+    fresh = start_queue(cfg, queue, index, args.get("volume"))
     return {"queue": queue, "index": index, "fresh": fresh}
 
 
@@ -1036,7 +1040,7 @@ def _enqueue(args, cfg):
     if not adding:
         raise Fail("nothing to add")
     if not queue or not mpv_alive():
-        start_queue(cfg, adding, 0)
+        start_queue(cfg, adding, 0, args.get("volume"))
         return {"queue": adding, "index": 0, "started": True}
     index = number(args.get("index"), 0, len(queue))
     at = index + 1 if args.get("mode") == "next" else len(queue)
@@ -1045,7 +1049,7 @@ def _enqueue(args, cfg):
         # new one, from the item playing (its place is lost: a rare case,
         # only once after an update).
         queue = queue[:at] + adding + queue[at:]
-        start_queue(cfg, queue[:MAX_QUEUE], index)
+        start_queue(cfg, queue[:MAX_QUEUE], index, args.get("volume"))
         return {"queue": queue[:MAX_QUEUE], "index": index, "started": True, "fresh": True}
     for i, s in enumerate(adding):
         mpv_command(["loadfile", stream_url(cfg, s), "insert-at", at + i])

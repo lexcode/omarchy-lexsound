@@ -252,6 +252,11 @@ Item {
   property real localPosition: 0
   property real localDuration: 0
   property real volume: 100
+  // Set once someone chose it or mpv said it; until then a new mpv starts
+  // at its own.
+  property bool volumeKnown: false
+  // What a new mpv is started at; left out of the request while unknown.
+  function startVolume() { return volumeKnown ? Math.round(Model.clamp(volume, 0, 130)) : undefined }
   property string repeatMode: "off"  // off | all | one
   property real pendingSeek: 0
   readonly property var localCurrent: localRunning && localIndex >= 0 && localIndex < localQueue.length ? localQueue[localIndex] : null
@@ -319,7 +324,7 @@ Item {
       if (msg.name === "pause") { root.localPaused = d === true; root.saveServerSoon() }
       else if (msg.name === "playlist-pos") root.setLocalIndex(typeof d === "number" ? d : -1)
       else if (msg.name === "duration") root.localDuration = typeof d === "number" && isFinite(d) ? d : 0
-      else if (msg.name === "volume" && typeof d === "number") root.volume = d
+      else if (msg.name === "volume" && typeof d === "number") { root.volume = d; root.volumeKnown = true }
       else if (msg.name === "loop-file") { if (d === "inf" || d === true) root.repeatMode = "one"; else if (root.repeatMode === "one") root.repeatMode = "off" }
       else if (msg.name === "loop-playlist") { if (d === "inf" || d === true) root.repeatMode = "all"; else if (root.repeatMode === "all") root.repeatMode = "off" }
     } else if (msg.event === "file-loaded") {
@@ -373,7 +378,7 @@ Item {
       root.stationLoading = false
       var list = ok ? (r.songs || []) : []
       if (list.length === 0 || root.localStation !== id || !root.localRunning) return
-      root.request("enqueue", { songs: list, index: Math.max(0, root.localIndex), mode: "end" },
+      root.request("enqueue", { songs: list, index: Math.max(0, root.localIndex), mode: "end", volume: root.startVolume() },
         function(ok2, r2) {
           if (ok2 && root.localStation === id) root.setLocal(r2.queue || root.localQueue, root.localIndex)
         })
@@ -611,7 +616,7 @@ Item {
     var oldSeek = root.pendingSeek, oldStation = root.localStation
     root.pendingSeek = opts.position > 1 ? opts.position : 0
     root.localStation = opts.station || ""
-    request("play", { songs: songs, index: index || 0, shuffle: opts.shuffle === true }, function(ok, r, err) {
+    request("play", { songs: songs, index: index || 0, shuffle: opts.shuffle === true, volume: startVolume() }, function(ok, r, err) {
       root.starting = false
       if (!ok) {
         root.pendingSeek = oldSeek
@@ -671,7 +676,7 @@ Item {
     var add = function(list) {
       if (!list || list.length === 0) return
       if (!root.localRunning || root.localQueue.length === 0) { root.playSongs(list, 0); return }
-      root.request("enqueue", { songs: list, index: Math.max(0, root.localIndex), mode: mode },
+      root.request("enqueue", { songs: list, index: Math.max(0, root.localIndex), mode: mode, volume: root.startVolume() },
         function(ok, r, err) {
           if (!ok) { root.say(err); return }
           if (r.fresh === true) { root.setLocal(r.queue || root.localQueue, -1); root.connectMpv() }
@@ -1102,6 +1107,7 @@ Item {
       return
     }
     volume = v
+    volumeKnown = true
     send(["set_property", "volume", Math.round(Model.clamp(v, 0, 130))])
   }
 
