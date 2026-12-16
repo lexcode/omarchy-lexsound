@@ -833,7 +833,22 @@ def cmd_star(args, cfg):
     if not field:
         raise Fail("bad kind")
     call(cfg, "star" if args.get("on") else "unstar", **{field: safe_id(args.get("id"))})
-    return {"starred": bool(args.get("on"))}
+    result = {"starred": bool(args.get("on"))}
+    if result["starred"] and args.get("external") is True:
+        result["streamOnly"] = stream_only(cfg)
+    return result
+
+
+def stream_only(cfg):
+    """Whether Octo saves a heart on a song found online as a link, downloading
+    nothing: version 2 of its octoOutsideMusic extension. A server that doesn't
+    say downloads, and asking never fails the star already made."""
+    try:
+        found = as_list(call(cfg, "getOpenSubsonicExtensions").get("openSubsonicExtensions"))
+    except Fail:
+        return False
+    return any(isinstance(e, dict) and e.get("name") == "octoOutsideMusic" and 2 in as_list(e.get("versions"))
+               for e in found)
 
 
 def cmd_lyrics(args, cfg):

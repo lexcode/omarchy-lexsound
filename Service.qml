@@ -187,15 +187,16 @@ Item {
     var kind = item.type === "album" || item.type === "artist" ? item.type : "song"
     starOverrides[item.id] = on
     starRevision++
-    request("star", { id: item.id, kind: kind, on: on }, function(ok, r, err) {
+    request("star", { id: item.id, kind: kind, on: on, external: item.external === true }, function(ok, r, err) {
       if (!ok) {
         root.starOverrides[item.id] = !on
         root.starRevision++
         root.say(err)
         return
       }
-      // A star on something found online has Octo download it.
-      if (on && item.external === true) root.say("notice.keeping")
+      // A star on something found online has Octo download it, or only save a
+      // link to it where the server streams without saving.
+      if (on && item.external === true) root.say(r.streamOnly ? "notice.linked" : "notice.keeping")
       root.starToggled(item.id, on)
     })
   }

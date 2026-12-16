@@ -132,6 +132,25 @@ class Stations(unittest.TestCase):
         self.assertEqual([p["id"] for p in writable["items"]], ["p1"])
 
 
+class Star(unittest.TestCase):
+    def star(self, extensions):
+        def call(_cfg, endpoint, **_params):
+            if endpoint != "getOpenSubsonicExtensions":
+                return {}
+            if extensions is None:
+                raise octo.Fail("unreachable")
+            return {"openSubsonicExtensions": extensions}
+
+        with mock.patch.object(octo, "call", side_effect=call):
+            return octo.cmd_star({"id": "x1", "on": True, "external": True}, ("https://m", "u", "k"))
+
+    def test_an_outside_song_says_whether_it_was_only_linked(self):
+        self.assertTrue(self.star([{"name": "octoOutsideMusic", "versions": [2]}])["streamOnly"])
+        self.assertFalse(self.star([{"name": "octoOutsideMusic", "versions": [3]}])["streamOnly"])
+        self.assertFalse(self.star([])["streamOnly"])
+        self.assertFalse(self.star(None)["streamOnly"])
+
+
 class SaveQueue(unittest.TestCase):
     def test_window_around_current(self):
         ids = ["s%d" % i for i in range(400)]
