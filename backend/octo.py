@@ -619,8 +619,7 @@ def cmd_library(args, cfg):
         # Only the listener's own: Octo's lists show on Home and Explore. To
         # add songs to, a read-only one is left out too: it would refuse them.
         writable = args.get("writable") is True
-        return {"items": [p for p in all_playlists(cfg)
-                          if not p["octo"] and not (writable and p["readonly"])]}
+        return {"items": [p for p in all_playlists(cfg) if (takes_songs(p) if writable else not p["octo"])]}
     if kind == "downloads":
         r = call(cfg, "getAcquisitions").get("acquisitions") or {}
         return {"items": items(r.get("acquisition"), download, 200)}
@@ -643,6 +642,13 @@ def cmd_library(args, cfg):
                 break
         return {"items": found[:5000]}
     raise Fail("unknown library list")
+
+
+def takes_songs(head):
+    """Whether songs can be added to a playlist: Octo's own lists (charts,
+    stations, made for you) are not the listener's to change, and a read-only
+    one refuses them."""
+    return not (head.get("octo") or head.get("readonly"))
 
 
 def all_playlists(cfg):
@@ -945,9 +951,8 @@ def cmd_playlistcreate(args, cfg):
 def cmd_playlistadd(args, cfg):
     pid = safe_id(args.get("id"))
     ids = song_ids(args.get("ids"))
-    # Octo's own lists (charts, stations, made for you) are not the listener's to change.
     head = playlist(call(cfg, "getPlaylist", id=pid).get("playlist")) or {}
-    if head.get("octo") or head.get("readonly"):
+    if not takes_songs(head):
         raise Fail("read only")
     call(cfg, "updatePlaylist", playlistId=pid, songIdToAdd=ids)
     return {"added": len(ids)}

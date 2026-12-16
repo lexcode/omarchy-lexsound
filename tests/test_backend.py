@@ -165,8 +165,8 @@ class PlaylistEdits(unittest.TestCase):
         lists = {"playlists": {"playlist": [{"id": "p1", "name": "Mine"},
                                             {"id": "p2", "name": "Theirs", "readonly": True}]}}
         with mock.patch.object(octo, "call", return_value=lists):
-            all_of_them = octo.cmd_library({"kind": "playlists"}, ("https://m", "u", "k"))
-            writable = octo.cmd_library({"kind": "playlists", "writable": True}, ("https://m", "u", "k"))
+            all_of_them = octo.cmd_library({"kind": "playlists"}, self.cfg)
+            writable = octo.cmd_library({"kind": "playlists", "writable": True}, self.cfg)
         self.assertEqual([p["id"] for p in all_of_them["items"]], ["p1", "p2"])
         self.assertEqual([p["id"] for p in writable["items"]], ["p1"])
 
