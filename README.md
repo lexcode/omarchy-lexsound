@@ -78,7 +78,7 @@ Sign in with your **Navidrome** username and password, or your **Octo** account 
 omarchy plugin add https://github.com/lexcode/omarchy-octo.git --enable
 ```
 
-The Octo note appears in the bar. Click it and connect with the server's address and your login. It is checked against the server and saved to `~/.config/omarchy-octo/config.json` (mode 600). It never goes into the plugin folder and never appears on a command line. The password itself never goes over the network: each request carries a salted token (Subsonic token authentication), a new one every time.
+The plugin's icon appears in the bar. Click it and connect with the server's address and your login. It is checked against the server and saved to `~/.config/omarchy-octo/config.json` (mode 600). It never goes into the plugin folder and never appears on a command line. The password itself never goes over the network: each request carries a salted token (Subsonic token authentication), a new one every time.
 
 To open it from the keyboard, see [Keybindings and scripts](#keybindings-and-scripts).
 
@@ -118,7 +118,7 @@ Click the bar widget for the panel, middle-click to play or pause, scroll to ski
 | `Space` | Play / pause |
 | `h` `l` / `←` `→` | Seek 10 s on Now; switch list in Library |
 | `n` / `a` | Play next / add to queue |
-| `L` | Like; on a song found online, Keep (download it into your library). Not on an episode |
+| `L` | Like; on a song found online, Keep (download it into your library; on a Stream only server, add it as a link). Not on an episode |
 | `R` | Radio from the song |
 | `A` / `o` | Go to artist / album; on an episode, `A` goes to its show |
 | `m` or right click | The row's menu |

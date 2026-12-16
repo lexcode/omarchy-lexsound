@@ -122,16 +122,6 @@ class Stations(unittest.TestCase):
         self.assertEqual([p["id"] for p in r["items"]], ["p1"])
 
 
-    def test_playlists_to_add_to_leave_read_only_ones_out(self):
-        lists = {"playlists": {"playlist": [{"id": "p1", "name": "Mine"},
-                                            {"id": "p2", "name": "Theirs", "readonly": True}]}}
-        with mock.patch.object(octo, "call", return_value=lists):
-            all_of_them = octo.cmd_library({"kind": "playlists"}, ("https://m", "u", "k"))
-            writable = octo.cmd_library({"kind": "playlists", "writable": True}, ("https://m", "u", "k"))
-        self.assertEqual([p["id"] for p in all_of_them["items"]], ["p1", "p2"])
-        self.assertEqual([p["id"] for p in writable["items"]], ["p1"])
-
-
 class Star(unittest.TestCase):
     def star(self, extensions):
         def call(_cfg, endpoint, **_params):
@@ -170,6 +160,15 @@ class SaveQueue(unittest.TestCase):
 
 class PlaylistEdits(unittest.TestCase):
     cfg = ("https://m", "u", "k")
+
+    def test_playlists_to_add_to_leave_read_only_ones_out(self):
+        lists = {"playlists": {"playlist": [{"id": "p1", "name": "Mine"},
+                                            {"id": "p2", "name": "Theirs", "readonly": True}]}}
+        with mock.patch.object(octo, "call", return_value=lists):
+            all_of_them = octo.cmd_library({"kind": "playlists"}, ("https://m", "u", "k"))
+            writable = octo.cmd_library({"kind": "playlists", "writable": True}, ("https://m", "u", "k"))
+        self.assertEqual([p["id"] for p in all_of_them["items"]], ["p1", "p2"])
+        self.assertEqual([p["id"] for p in writable["items"]], ["p1"])
 
     def test_create_sends_name_and_songs(self):
         with mock.patch.object(octo, "call", return_value={"playlist": {"id": "p1", "name": "Mine"}}) as call:

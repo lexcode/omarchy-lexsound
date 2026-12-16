@@ -154,7 +154,8 @@ def song(entry):
         "year": number(entry.get("year"), 0, 9999),
         "starred": bool(entry.get("starred")),
         # Octo: found online, not a file in the library. It streams; a star
-        # (Keep) downloads it into the library.
+        # (Keep) adds it to the library, as a download or, on a Stream only
+        # server, a link.
         "external": entry.get("isExternal") is True,
     }
 
@@ -840,9 +841,10 @@ def cmd_star(args, cfg):
 
 
 def stream_only(cfg):
-    """Whether Octo saves a heart on a song found online as a link, downloading
-    nothing: version 2 of its octoOutsideMusic extension. A server that doesn't
-    say downloads, and asking never fails the star already made."""
+    """Whether Octo only saves a link when a song found online is starred: it
+    says so as version 2 of its octoOutsideMusic extension. A server without
+    that extension downloads. The star is already made by now, so a failure
+    here is not reported: the answer is then no."""
     try:
         found = as_list(call(cfg, "getOpenSubsonicExtensions").get("openSubsonicExtensions"))
     except Fail:
