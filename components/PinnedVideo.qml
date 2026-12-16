@@ -29,7 +29,7 @@ PanelWindow {
   }
 
   WlrLayershell.layer: WlrLayer.Overlay
-  WlrLayershell.namespace: "omarchy-octo-video"
+  WlrLayershell.namespace: "lexsound-video"
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
   // Clear of the bar, and taking no room from the windows under it.
   exclusionMode: ExclusionMode.Normal

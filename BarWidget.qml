@@ -5,7 +5,7 @@ import qs.Commons as Commons
 import "OctoModel.js" as Model
 import "components"
 
-// Octo in the bar: a note and the song while something plays, here or in
+// lexsound in the bar: a note and the song while something plays, here or in
 // Octo Player; a pause sign while it is paused; the plugin's mark otherwise. Left or right click opens the panel,
 // middle click plays or pauses, the wheel skips. All state lives in
 // Service.qml; the panel is built on first open and dropped a while after
@@ -49,7 +49,7 @@ BarWidget {
   }
 
   // ---- the panel -----------------------------------------------------------------
-  // Bar.findPanelWidget (the hotkey's panel = "lexcode.octo") wants open,
+  // Bar.findPanelWidget (the hotkey's panel = "lexcode.lexsound") wants open,
   // close and opened on the widget itself.
 
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
@@ -226,7 +226,7 @@ BarWidget {
   function tooltip() {
     if (!root.hasMedia) return strings.t("tooltip.idle")
     var line = Model.plain(root.title + (root.artist ? " — " + root.artist : ""))
-    if (root.octo.source === "app") return strings.t("tooltip.app").arg(line).arg(Model.plain(root.octo.sourceName || "Octo"))
+    if (root.octo.source === "app") return strings.t("tooltip.app").arg(line).arg(Model.plain(root.octo.sourceName || "Octo Player"))
     if (root.octo.source === "remote") return strings.t("tooltip.remote").arg(line)
     return line
   }

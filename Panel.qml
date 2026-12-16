@@ -6,7 +6,7 @@ import qs.Ui
 import "components"
 import "OctoModel.js" as Model
 
-// The Octo panel. BarWidget.qml loads it on first open and injects the bar,
+// The panel. BarWidget.qml loads it on first open and injects the bar,
 // the anchor, the widget (the bar's identity for this popout) and the
 // service.
 //

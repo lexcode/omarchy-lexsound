@@ -288,3 +288,8 @@ test("the manifest, the model and the helper agree on the video settings", () =>
   const source = manifest.schema.find(s => s.key === "videoSource")
   assert.ok(source.options.includes(manifest.defaults.videoSource))
 })
+
+test("the manifest and the model agree on the plugin's id", () => {
+  const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"))
+  assert.ok(source.includes(`PLUGIN_ID = "${manifest.id}"`))
+})

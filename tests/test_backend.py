@@ -87,7 +87,7 @@ class Config(unittest.TestCase):
     def test_configure_writes_private_file(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "sub", "config.json")
-            with mock.patch.dict(os.environ, {"OMARCHY_OCTO_CONFIG": path}), \
+            with mock.patch.dict(os.environ, {"LEXSOUND_CONFIG": path}), \
                     mock.patch.object(octo, "call", return_value={"type": "navidrome", "serverVersion": "0.65.0"}):
                 r = octo.cmd_configure({"url": "https://m.example", "username": "me", "password": "secret"})
             self.assertTrue(r["configured"])
@@ -139,6 +139,36 @@ class Star(unittest.TestCase):
         self.assertFalse(self.star([{"name": "octoOutsideMusic", "versions": [3]}])["streamOnly"])
         self.assertFalse(self.star([])["streamOnly"])
         self.assertFalse(self.star(None)["streamOnly"])
+
+
+class Rename(unittest.TestCase):
+    def test_old_folders_move_to_the_new_name(self):
+        with tempfile.TemporaryDirectory() as home, \
+                mock.patch.dict(os.environ, {"HOME": home, "XDG_CACHE_HOME": os.path.join(home, ".cache")}):
+            old = os.path.join(home, ".config", "omarchy-octo")
+            os.makedirs(old)
+            os.makedirs(os.path.join(home, ".cache", "omarchy-octo"))
+            open(os.path.join(old, "config.json"), "w").close()
+            octo.move_old_data()
+            self.assertFalse(os.path.exists(old))
+            self.assertTrue(os.path.exists(os.path.join(home, ".config", "lexsound", "config.json")))
+            self.assertTrue(os.path.isdir(os.path.join(home, ".cache", "lexsound")))
+
+    def test_a_new_folder_is_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as home, \
+                mock.patch.dict(os.environ, {"HOME": home, "XDG_CACHE_HOME": os.path.join(home, ".cache")}):
+            for name in ("omarchy-octo", "lexsound"):
+                os.makedirs(os.path.join(home, ".config", name))
+            octo.move_old_data()
+            self.assertTrue(os.path.isdir(os.path.join(home, ".config", "omarchy-octo")))
+
+
+class Downloads(unittest.TestCase):
+    def test_a_server_without_downloads_has_none(self):
+        with mock.patch.object(octo, "call", side_effect=octo.Fail("server error 404")):
+            self.assertEqual(octo.cmd_library({"kind": "downloads"}, ("https://m", "u", "k")), {"items": []})
+        with mock.patch.object(octo, "call", side_effect=octo.Fail("unreachable")), self.assertRaises(octo.Fail):
+            octo.cmd_library({"kind": "downloads"}, ("https://m", "u", "k"))
 
 
 class SaveQueue(unittest.TestCase):
@@ -300,7 +330,7 @@ class Worker(unittest.TestCase):
 
     def test_status_without_config(self):
         with tempfile.TemporaryDirectory() as d, \
-                mock.patch.dict(os.environ, {"OMARCHY_OCTO_CONFIG": os.path.join(d, "none.json")}):
+                mock.patch.dict(os.environ, {"LEXSOUND_CONFIG": os.path.join(d, "none.json")}):
             self.assertEqual(octo.run("status", {}), {"configured": False, "reason": "not configured"})
 
 
@@ -796,7 +826,7 @@ class Podcasts(unittest.TestCase):
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d)
         self.dir = d
-        env = mock.patch.dict(os.environ, {"OMARCHY_OCTO_CONFIG": os.path.join(d, "cfg", "config.json"),
+        env = mock.patch.dict(os.environ, {"LEXSOUND_CONFIG": os.path.join(d, "cfg", "config.json"),
                                            "XDG_CACHE_HOME": os.path.join(d, "cache")})
         env.start()
         self.addCleanup(env.stop)
@@ -976,7 +1006,7 @@ class MixedQueue(unittest.TestCase):
                 mock.patch.object(octo, "mpv_alive", return_value=True), \
                 mock.patch.object(octo, "mpv_command") as mpv:
             octo.start_queue(self.CFG, queue, 1)
-            with open(os.path.join(d, "omarchy-octo", "queue.m3u")) as f:
+            with open(os.path.join(d, "lexsound", "queue.m3u")) as f:
                 lines = f.read().splitlines()
             self.assertEqual(lines[0], "#EXTM3U")
             self.assertTrue(lines[2].startswith("https://m.example/rest/stream.view?"))
@@ -1038,7 +1068,7 @@ class EpisodeVideo(unittest.TestCase):
     def setUp(self):
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d)
-        env = mock.patch.dict(os.environ, {"OMARCHY_OCTO_CONFIG": os.path.join(d, "cfg", "config.json"),
+        env = mock.patch.dict(os.environ, {"LEXSOUND_CONFIG": os.path.join(d, "cfg", "config.json"),
                                            "XDG_CACHE_HOME": os.path.join(d, "cache"),
                                            "XDG_RUNTIME_DIR": os.path.join(d, "run")})
         env.start()
@@ -1184,11 +1214,11 @@ class EpisodeVideo(unittest.TestCase):
                 mock.patch.object(octo.os.path, "exists", side_effect=lambda p, real=os.path.exists:
                                   p.endswith("video.sock") or real(p)):
             r = octo.run("videowindow", {"videoId": "Aaaaaaaaa01", "start": 60, "corner": "top-left; os.exit()"})
-        self.assertTrue(r["socket"].endswith("/omarchy-octo/video.sock"))
+        self.assertTrue(r["socket"].endswith("/lexsound/video.sock"))
         argv = popen.call_args[0][0]
         self.assertEqual(argv[-1], "ytdl://https://www.youtube.com/watch?v=Aaaaaaaaa01")
         for flag in ("--no-audio", "--no-input-default-bindings", "--script-opts=ytdl_hook-exclude=.",
-                     "--wayland-app-id=omarchy-octo-video", "--start=60"):
+                     "--wayland-app-id=lexsound-video", "--start=60"):
             self.assertIn(flag, argv)
         # The window's rule: from fixed values only, an unknown corner is the default one.
         rule = hypr.call_args[0][0][2]

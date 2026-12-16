@@ -5,7 +5,7 @@ import Quickshell.Services.Mpris
 import Quickshell.Hyprland
 import "OctoModel.js" as Model
 
-// One Octo player for the whole shell. The bar widget exists once per monitor,
+// One player for the whole shell. The bar widget exists once per monitor,
 // so every piece of state lives here and the widgets and the panel read it.
 //
 // What is playing comes from one of three places, and the widget follows
@@ -31,7 +31,7 @@ Item {
 
   readonly property string pluginDir: String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "")
   readonly property string script: pluginDir + "backend/octo.py"
-  readonly property string socketPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/omarchy-octo/mpv.sock"
+  readonly property string socketPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/lexsound/mpv.sock"
 
   signal starToggled(string id, bool on)
 
@@ -106,7 +106,7 @@ Item {
     try {
       cb(msg.ok === true, msg.ok ? (msg.result || {}) : {}, err)
     } catch (e) {
-      console.warn("lexcode.octo: callback failed: " + e)
+      console.warn("lexcode.lexsound: callback failed: " + e)
     }
   }
 
@@ -1275,10 +1275,10 @@ Item {
     onTriggered: root.refreshServer(false)
   }
 
-  // ---- IPC: omarchy-shell lexcode.octo <fn> -------------------------------------
+  // ---- IPC: omarchy-shell lexcode.lexsound <fn> -------------------------------------
 
   IpcHandler {
-    target: "octo"
+    target: "lexsound"
     function playPause(): void { root.togglePause() }
     function next(): void { root.next() }
     function previous(): void { root.previous() }

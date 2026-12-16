@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Octo helper for the lexcode.octo Omarchy plugin.
+"""Helper for the lexcode.lexsound Omarchy plugin.
 
-The only part of the plugin that talks to the Octo server. Standard library
+The only part of the plugin that talks to the Navidrome or Octo server. Standard library
 only, no packages to install.
 
 Two ways to run it:
@@ -23,8 +23,8 @@ a salted token (md5(password + salt), a new salt each request), never the
 password itself.
 
 Config (mode 600, outside the plugin folder so the password never lands in it):
-  ~/.config/omarchy-octo/config.json
-  {"url": "http://octo.local:5274", "username": "<user>", "password": "<password>"}
+  ~/.config/lexsound/config.json
+  {"url": "http://music.local:4533", "username": "<user>", "password": "<password>"}
 
 Playback runs in mpv, started here and then driven by the shell over mpv's
 JSON IPC socket. Stream URLs carry a token, so they only ever go to mpv in a
@@ -57,7 +57,9 @@ import xml.etree.ElementTree as ET
 import xml.parsers.expat as expat
 from concurrent.futures import ThreadPoolExecutor
 
-CLIENT = "omarchy-octo"
+CLIENT = "lexsound"
+# The plugin's folders were named this before it was renamed.
+OLD_NAME = "omarchy-octo"
 API_VERSION = "1.16.1"
 TIMEOUT = 12
 MAX_RESPONSE = 8 * 1024 * 1024
@@ -70,18 +72,33 @@ SAFE_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,160}$")
 
 def config_path():
     return os.environ.get(
-        "OMARCHY_OCTO_CONFIG",
-        os.path.join(os.path.expanduser("~"), ".config", "omarchy-octo", "config.json"),
+        "LEXSOUND_CONFIG",
+        os.path.join(os.path.expanduser("~"), ".config", "lexsound", "config.json"),
     )
 
 
 def runtime_dir():
-    return os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "omarchy-octo")
+    return os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "lexsound")
 
 
 def cache_dir():
     base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
-    return os.path.join(base, "omarchy-octo")
+    return os.path.join(base, "lexsound")
+
+
+def move_old_data():
+    """Carry the login, podcasts and cached videos over to the new folders, so
+    the rename costs nothing. A new folder that is already there is left as it
+    is, and a move that fails leaves the old one for next time."""
+    home = os.path.expanduser("~")
+    for base in (os.path.join(home, ".config"),
+                 os.environ.get("XDG_CACHE_HOME") or os.path.join(home, ".cache")):
+        old, new = os.path.join(base, OLD_NAME), os.path.join(base, "lexsound")
+        if os.path.isdir(old) and not os.path.lexists(new):
+            try:
+                os.rename(old, new)
+            except OSError:
+                pass
 
 
 def socket_path():
@@ -548,7 +565,7 @@ def _start_queue(cfg, queue, index):
             "--script-opts=ytdl_hook-exclude=.",
             "--ytdl-format=bestaudio/best",
             "--load-unsafe-playlists=no",
-            "--title=Octo",
+            "--title=lexsound",
             "--input-ipc-server=" + socket_path(),
             "--playlist-start=%d" % index,
             "--playlist=" + playlist_file,
@@ -621,7 +638,13 @@ def cmd_library(args, cfg):
         writable = args.get("writable") is True
         return {"items": [p for p in all_playlists(cfg) if (takes_songs(p) if writable else not p["octo"])]}
     if kind == "downloads":
-        r = call(cfg, "getAcquisitions").get("acquisitions") or {}
+        try:
+            r = call(cfg, "getAcquisitions").get("acquisitions") or {}
+        except Fail as e:
+            # Only Octo downloads for the listener: Navidrome has no such call.
+            if str(e) not in ("not found", "server error 404", "server error 501"):
+                raise
+            r = {}
         return {"items": items(r.get("acquisition"), download, 200)}
     if kind == "liked":
         r = call(cfg, "getStarred2").get("starred2") or {}
@@ -1473,8 +1496,8 @@ def cmd_video(args, cfg):
 # the focus. Keys in it do nothing: a stray Space or q would set it apart
 # from the sound.
 
-VIDEO_WINDOW_CLASS = "omarchy-octo-video"
-VIDEO_WINDOW_TITLE = "Octo video"
+VIDEO_WINDOW_CLASS = "lexsound-video"
+VIDEO_WINDOW_TITLE = "lexsound video"
 VIDEO_WINDOW_SIZE = (480, 270)
 VIDEO_WINDOW_MOVE = {
     "top-left": ("40", "(monitor_h*0.04)"),
@@ -2450,6 +2473,7 @@ class Worker:
 
 
 def main(argv):
+    move_old_data()
     if argv and argv[0] == "serve":
         Worker().serve()
         return 0

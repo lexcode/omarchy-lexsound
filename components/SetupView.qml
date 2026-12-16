@@ -4,9 +4,9 @@ import qs.Commons as Commons
 import qs.Ui
 import "../OctoModel.js" as Model
 
-// First run: connect to an Octo server with your Navidrome or Octo login. It is
+// First run: connect to a Navidrome or Octo server with your login. It is
 // checked against the server before it is saved (to
-// ~/.config/omarchy-octo/config.json, mode 600).
+// ~/.config/lexsound/config.json, mode 600).
 Item {
   id: root
 
