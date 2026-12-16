@@ -29,8 +29,9 @@ A setting lives in `manifest.json` (`defaults` and `schema`), `Service.qml` `app
 
 ## Releasing
 
-Every finished feature or fix gets a release; docs and chores wait for the next one. Users see the version in `manifest.json`, so a change that isn't released is one they can't tell they have.
+Releases are batched. `omarchy plugin update` pulls the default branch and ignores tags, so a merge to `main` already reaches users and `main` has to stay working; a release names and announces what they can get.
 
 - A `feat:` or `fix:` PR adds its line under `## Unreleased` in `CHANGELOG.md`, written for the listener: what they see, not what the code does.
-- Once it is merged, open a `docs: release X.Y.Z` PR that renames `## Unreleased` to `## X.Y.Z` and sets `version` in `manifest.json`. A fix raises Z, a feature Y, and a change that makes installs do something by hand raises X.
+- Suggest a release when there is something worth announcing (a notable feature, or a few fixes together), and at once for a fix to something badly broken or a change that makes installs do something by hand. The maintainer decides.
+- To release, open a `docs: release X.Y.Z` PR that renames `## Unreleased` to `## X.Y.Z` and sets `version` in `manifest.json`. A fix raises Z, a feature Y, and a change that makes installs do something by hand raises X.
 - After that PR is merged, ask before publishing: `gh release create vX.Y.Z --target main --title X.Y.Z`, with that version's `CHANGELOG.md` section as the notes.
