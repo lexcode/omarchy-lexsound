@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A new icon of the plugin's own in the bar, in place of Octo's octopus.
+- Keeping a song on a server set to **Stream only** now says it was added as a link, not that Octo is downloading it.
+- **Add to playlist** no longer offers read-only playlists.
+- Sign-in and the README cover Octo's own music server, not only Navidrome.
+
 ## 1.5.0
 
 - Watch a podcast episode's video. Many shows also post their episodes on YouTube: **Watch video**, in an episode's menu or on Now, finds the episode's upload (its title, from a channel named like the show, about as long). Its sound plays in place of the feed's audio, from the same point, streamed from YouTube within seconds, and its picture shows on Now once downloaded; it can be hidden or pinned like a music video. **Try another video** for a wrong match, **Back to audio** to go back. Where you are is kept in the feed's time, so it holds whichever one plays next. Only on request; the most recent episode video stays on disk, more if Settings says so (**Podcast videos kept on disk**, 1 to 20). If YouTube won't stream it, the episode goes on in the feed's audio.

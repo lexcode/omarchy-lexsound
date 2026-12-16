@@ -1,16 +1,25 @@
-# Octo for Omarchy
+<p align="center">
+  <img src="docs/banner.png" alt="Octo for Omarchy" width="691">
+</p>
 
-Your [Octo](https://github.com/winters27/octo) music server in the Omarchy bar.
+> Your [Octo](https://github.com/winters27/octo) music server in the Omarchy bar. Search your library and everything Octo finds online, keep what you like, and hand playback over from Octo Player without opening a browser.
 
-![The Octo panel open under its bar widget: the song's music video playing above it, its controls and the queue](preview.png)
+**Server:** [winters27/octo](https://github.com/winters27/octo)
 
-## Features
+[![tests](https://github.com/lexcode/omarchy-octo/actions/workflows/test.yml/badge.svg)](https://github.com/lexcode/omarchy-octo/actions/workflows/test.yml)
+[![version](https://img.shields.io/github/manifest-json/v/lexcode/omarchy-octo?label=version)](CHANGELOG.md)
+[![omarchy](https://img.shields.io/badge/omarchy-shell%20plugin-blue)](https://omarchy.org)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Octo's octopus in the bar (a note and the song while one plays, a pause sign while it's paused) opens a keyboard-driven panel with what you'd reach for in Octo's own apps:
+## Why Octo for Omarchy
+
+Octo's apps and web player cover phones and browsers. On an Omarchy desktop, that still means another window to find every time you want to skip a song or look something up.
+
+This plugin puts it in the bar. The plugin's icon (a note and the song while one plays, a pause sign while it's paused) opens a keyboard-driven panel with what you'd reach for in Octo's own apps:
 
 - **Now**: the song playing, here or in Octo Player, with seek, volume, like, shuffle and repeat, then the queue or synced lyrics.
 - **Search**: your library first, then the artists, albums and songs Octo finds online. Anything found online plays straight away, streamed by Octo.
-- **Keep** (`L` on a song found online): Octo downloads it into your library. Whole albums work too. Follow it under Library → Downloads.
+- **Keep** (`L` on a song found online): Octo downloads it into your library. Whole albums work too. Follow it under Library → Downloads. A server set to **Stream only** saves a link instead, and the widget says so.
 - **Playlists of your own**: add a song to one from its menu, start a new one, or save the queue as one. Octo's own lists stay read-only.
 - **Library**: your playlists, liked songs, albums, artists, recently played, and downloads.
 - **Home**: Made for you (Liked Songs, New Releases, Rediscover, Deep Cuts), your stations, popular right now, recently played, recently added and most played.
@@ -19,6 +28,10 @@ Octo's octopus in the bar (a note and the song while one plays, a pause sign whi
 - **Stations keep going**: play one and the widget asks Octo for its next songs as the queue runs out.
 - **Music videos**: on Now, the song's official video from YouTube plays above it, muted and in step with the music. See [Music videos](#music-videos).
 - **Podcasts**: subscribe by feed address, OPML or a search, browse a show's episodes and play them in the same player, picking up where you left off. See [Podcasts](#podcasts).
+
+<p align="center">
+  <img src="preview.png" alt="The Octo panel open under its bar widget: the song's music video playing above it, its controls and the queue" width="420">
+</p>
 
 ## Screenshots
 
@@ -44,7 +57,7 @@ Octo's octopus in the bar (a note and the song while one plays, a pause sign whi
 
 ## Before you start: an Octo server
 
-This plugin is a client. It plays music from an [Octo](https://github.com/winters27/octo) server that you host yourself, in front of [Navidrome](https://www.navidrome.org/). It doesn't work without one. Octo's [Get started](https://github.com/winters27/octo#get-started) sets one up with Docker (`./install.sh`), with or without a Navidrome you already run.
+This plugin is a client. It plays music from an [Octo](https://github.com/winters27/octo) server that you host yourself, either Octo's own music server or Octo in front of [Navidrome](https://www.navidrome.org/). It doesn't work without one. Octo's [Get started](https://github.com/winters27/octo#get-started) sets one up with Docker (`./install.sh`), with or without a Navidrome you already run.
 
 The address the plugin needs is Octo's, port **5274**, not Navidrome's own (4533): pointed at Navidrome you get your library and nothing from Octo.
 
@@ -57,7 +70,7 @@ The address the plugin needs is Octo's, port **5274**, not Navidrome's own (4533
 
 Outside your own network, use HTTPS or Tailscale.
 
-Sign in with your **Navidrome** username and password, the same login as Octo Player.
+Sign in with your **Navidrome** username and password, or your **Octo** account on Octo's own music server: the same login as Octo Player.
 
 ## Install
 
@@ -65,7 +78,7 @@ Sign in with your **Navidrome** username and password, the same login as Octo Pl
 omarchy plugin add https://github.com/lexcode/omarchy-octo.git --enable
 ```
 
-The Octo note appears in the bar. Click it and connect with the server's address and your Navidrome login. It is checked against the server and saved to `~/.config/omarchy-octo/config.json` (mode 600). It never goes into the plugin folder and never appears on a command line. The password itself never goes over the network: each request carries a salted token (Subsonic token authentication), a new one every time.
+The Octo note appears in the bar. Click it and connect with the server's address and your login. It is checked against the server and saved to `~/.config/omarchy-octo/config.json` (mode 600). It never goes into the plugin folder and never appears on a command line. The password itself never goes over the network: each request carries a salted token (Subsonic token authentication), a new one every time.
 
 To open it from the keyboard, see [Keybindings and scripts](#keybindings-and-scripts).
 
@@ -75,7 +88,7 @@ Update with `omarchy plugin update lexcode.octo`.
 
 On the computer: everything ships with Omarchy: `python3` (standard library only, no packages), `mpv`, the shell, and for music videos `yt-dlp`, `ffmpeg` and Qt Multimedia.
 
-On the server: Octo, which brings Navidrome. Against a plain Navidrome the plugin works as a library player, without Octo's search online, stations, charts and downloads.
+On the server: Octo, on its own or with Navidrome. Against a plain Navidrome the plugin works as a library player, without Octo's search online, stations, charts and downloads.
 
 ## Remove
 
@@ -165,7 +178,7 @@ To clear it all, delete `~/.cache/omarchy-octo/videos/` and `videos.json`. Delet
 
 ## Podcasts
 
-Octo passes podcast requests on to Navidrome, and Navidrome doesn't implement them, so the widget handles podcasts itself: it reads each show's feed (RSS or Atom) straight from where the show publishes it, and plays the episodes in the same player as your music. Octo never hears of them: episodes are never liked, scrobbled, kept, or saved to Octo's queue.
+Neither Octo's own server nor Navidrome implements podcasts, so the widget handles podcasts itself: it reads each show's feed (RSS or Atom) straight from where the show publishes it, and plays the episodes in the same player as your music. Octo never hears of them: episodes are never liked, scrobbled, kept, or saved to Octo's queue.
 
 - **Subscribe.** On the Podcasts tab (`6`, then `/` for its field), paste a feed address (`https://…`) and press Enter. The feed is read first; an address that isn't a podcast is refused. Or type a podcast's name to search Apple's podcast directory, and open a result to subscribe from its page.
 - **OPML.** Type the path of an OPML file (`~/Downloads/podcasts.opml`) and press Enter to subscribe to every feed in it. **Export OPML** saves yours to `~/podcasts.opml`.
@@ -222,7 +235,7 @@ Network use: your Octo server, only when you use the panel or something plays; p
 | **Can't reach the Octo server.** | Open `http://<address>:5274/admin` in a browser on this computer. Check `http://` vs `https://` and the port (`:5274` unless a reverse proxy serves Octo). From outside your home network, connect Tailscale or use your public domain. A self-signed HTTPS certificate is refused: use plain `http://` on your LAN, or a real certificate. |
 | **That address doesn't answer like an Octo server.** | The address reaches something else: the wrong port, a router page or a login page. Use Octo's address, without a path such as `/app`. |
 | **Octo is behind a login page** (server redirected elsewhere) | A login proxy (Authelia, Authentik, Cloudflare Access…) sits in front of Octo. The plugin never follows a redirect to another host. Let `/rest/` through the proxy without its login. |
-| **Octo refused the username or password.** | Sign in with your Navidrome login, as in Octo Player. If Navidrome checks passwords against a directory (LDAP, a reverse-proxy login), token sign-in can't work. |
+| **Octo refused the username or password.** | Sign in with your Navidrome login (your Octo account on Octo's own server), as in Octo Player. If Navidrome checks passwords against a directory (LDAP, a reverse-proxy login), token sign-in can't work. |
 | Search finds only your library, Home has no stations or charts | The address is Navidrome's (4533), not Octo's (5274), or Octo's online search is off. Connect again with Octo's address. |
 | A kept song stays in Downloads as Failed | The row says why. Octo's dashboard (`/admin`) has its sources (Soulseek, YouTube, Lidarr) and each download's log. |
 | **mpv didn't start.** / no sound | Run `mpv --version`. Check the output device with Omarchy's audio panel (`SUPER + CTRL + A`). |
@@ -239,4 +252,4 @@ python3 backend/octo.py search '{"q": "love"}'          # any helper command, fr
 
 ## License
 
-MIT, except the octopus in `components/OctoLogo.qml`: Octo's logo, from [Octo Player](https://github.com/winters27/octo-player) (GPL-3.0).
+MIT.
