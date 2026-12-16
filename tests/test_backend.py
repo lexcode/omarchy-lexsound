@@ -122,6 +122,25 @@ class Stations(unittest.TestCase):
         self.assertEqual([p["id"] for p in r["items"]], ["p1"])
 
 
+class Star(unittest.TestCase):
+    def star(self, extensions):
+        def call(_cfg, endpoint, **_params):
+            if endpoint != "getOpenSubsonicExtensions":
+                return {}
+            if extensions is None:
+                raise octo.Fail("unreachable")
+            return {"openSubsonicExtensions": extensions}
+
+        with mock.patch.object(octo, "call", side_effect=call):
+            return octo.cmd_star({"id": "x1", "on": True, "external": True}, ("https://m", "u", "k"))
+
+    def test_an_outside_song_says_whether_it_was_only_linked(self):
+        self.assertTrue(self.star([{"name": "octoOutsideMusic", "versions": [2]}])["streamOnly"])
+        self.assertFalse(self.star([{"name": "octoOutsideMusic", "versions": [3]}])["streamOnly"])
+        self.assertFalse(self.star([])["streamOnly"])
+        self.assertFalse(self.star(None)["streamOnly"])
+
+
 class SaveQueue(unittest.TestCase):
     def test_window_around_current(self):
         ids = ["s%d" % i for i in range(400)]
@@ -141,6 +160,15 @@ class SaveQueue(unittest.TestCase):
 
 class PlaylistEdits(unittest.TestCase):
     cfg = ("https://m", "u", "k")
+
+    def test_playlists_to_add_to_leave_read_only_ones_out(self):
+        lists = {"playlists": {"playlist": [{"id": "p1", "name": "Mine"},
+                                            {"id": "p2", "name": "Theirs", "readonly": True}]}}
+        with mock.patch.object(octo, "call", return_value=lists):
+            all_of_them = octo.cmd_library({"kind": "playlists"}, self.cfg)
+            writable = octo.cmd_library({"kind": "playlists", "writable": True}, self.cfg)
+        self.assertEqual([p["id"] for p in all_of_them["items"]], ["p1", "p2"])
+        self.assertEqual([p["id"] for p in writable["items"]], ["p1"])
 
     def test_create_sends_name_and_songs(self):
         with mock.patch.object(octo, "call", return_value={"playlist": {"id": "p1", "name": "Mine"}}) as call:

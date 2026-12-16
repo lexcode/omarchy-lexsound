@@ -97,7 +97,8 @@ Rectangle {
     if (type === "song") a.push(action("radio", "\u{F0439}"))
     if (type === "song" || type === "album" || type === "artist") {
       octo.starRevision
-      // Keeping something Octo found online downloads it into the library.
+      // Keeping something Octo found online adds it to the library: downloaded,
+      // or only linked on a Stream only server.
       if (octo.isStarred(it)) a.push(action("unlike", "\u{F02D5}"))
       else if (it.external === true) a.push(action(type === "album" ? "keepAlbum" : "keep", "\u{F0419}"))
       else a.push(action("like", "\u{F02D1}"))

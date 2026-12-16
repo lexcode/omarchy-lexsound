@@ -18,13 +18,13 @@ Reply:    {"id": 7, "ok": true, "result": {...}}  or  {"id": 7, "ok": false, "er
 
 Octo speaks the Subsonic API (/rest/*.view) with its own extensions on top:
 songs found online beside the library, stations, Made for you lists, charts,
-and downloads of what you keep. It signs in with the Navidrome login, sent as
+and downloads of what you keep. It signs in with the Navidrome or Octo login, sent as
 a salted token (md5(password + salt), a new salt each request), never the
 password itself.
 
 Config (mode 600, outside the plugin folder so the password never lands in it):
   ~/.config/omarchy-octo/config.json
-  {"url": "http://octo.local:5274", "username": "<Navidrome user>", "password": "<password>"}
+  {"url": "http://octo.local:5274", "username": "<user>", "password": "<password>"}
 
 Playback runs in mpv, started here and then driven by the shell over mpv's
 JSON IPC socket. Stream URLs carry a token, so they only ever go to mpv in a
@@ -154,7 +154,8 @@ def song(entry):
         "year": number(entry.get("year"), 0, 9999),
         "starred": bool(entry.get("starred")),
         # Octo: found online, not a file in the library. It streams; a star
-        # (Keep) downloads it into the library.
+        # (Keep) adds it to the library, as a download or, on a Stream only
+        # server, a link.
         "external": entry.get("isExternal") is True,
     }
 
@@ -615,8 +616,10 @@ def cmd_library(args, cfg):
     kind = args.get("kind")
     offset = number(args.get("offset"), 0, 100000)
     if kind == "playlists":
-        # Only the listener's own: Octo's lists show on Home and Explore.
-        return {"items": [p for p in all_playlists(cfg) if not p["octo"]]}
+        # Only the listener's own: Octo's lists show on Home and Explore. To
+        # add songs to, a read-only one is left out too: it would refuse them.
+        writable = args.get("writable") is True
+        return {"items": [p for p in all_playlists(cfg) if (takes_songs(p) if writable else not p["octo"])]}
     if kind == "downloads":
         r = call(cfg, "getAcquisitions").get("acquisitions") or {}
         return {"items": items(r.get("acquisition"), download, 200)}
@@ -639,6 +642,13 @@ def cmd_library(args, cfg):
                 break
         return {"items": found[:5000]}
     raise Fail("unknown library list")
+
+
+def takes_songs(head):
+    """Whether songs can be added to a playlist: Octo's own lists (charts,
+    stations, made for you) are not the listener's to change, and a read-only
+    one refuses them."""
+    return not (head.get("octo") or head.get("readonly"))
 
 
 def all_playlists(cfg):
@@ -830,7 +840,23 @@ def cmd_star(args, cfg):
     if not field:
         raise Fail("bad kind")
     call(cfg, "star" if args.get("on") else "unstar", **{field: safe_id(args.get("id"))})
-    return {"starred": bool(args.get("on"))}
+    result = {"starred": bool(args.get("on"))}
+    if result["starred"] and args.get("external") is True:
+        result["streamOnly"] = stream_only(cfg)
+    return result
+
+
+def stream_only(cfg):
+    """Whether Octo only saves a link when a song found online is starred: it
+    says so as version 2 of its octoOutsideMusic extension. A server without
+    that extension downloads. The star is already made by now, so a failure
+    here is not reported: the answer is then no."""
+    try:
+        found = as_list(call(cfg, "getOpenSubsonicExtensions").get("openSubsonicExtensions"))
+    except Fail:
+        return False
+    return any(isinstance(e, dict) and e.get("name") == "octoOutsideMusic" and 2 in as_list(e.get("versions"))
+               for e in found)
 
 
 def cmd_lyrics(args, cfg):
@@ -925,9 +951,8 @@ def cmd_playlistcreate(args, cfg):
 def cmd_playlistadd(args, cfg):
     pid = safe_id(args.get("id"))
     ids = song_ids(args.get("ids"))
-    # Octo's own lists (charts, stations, made for you) are not the listener's to change.
     head = playlist(call(cfg, "getPlaylist", id=pid).get("playlist")) or {}
-    if head.get("octo") or head.get("readonly"):
+    if not takes_songs(head):
         raise Fail("read only")
     call(cfg, "updatePlaylist", playlistId=pid, songIdToAdd=ids)
     return {"added": len(ids)}

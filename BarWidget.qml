@@ -6,7 +6,7 @@ import "OctoModel.js" as Model
 import "components"
 
 // Octo in the bar: a note and the song while something plays, here or in
-// Octo Player; a pause sign while it is paused; Octo's octopus otherwise. Left or right click opens the panel,
+// Octo Player; a pause sign while it is paused; the plugin's mark otherwise. Left or right click opens the panel,
 // middle click plays or pauses, the wheel skips. All state lives in
 // Service.qml; the panel is built on first open and dropped a while after
 // it closes.
@@ -138,7 +138,7 @@ BarWidget {
     anchors.centerIn: parent
     spacing: Style.space(6)
 
-    OctoLogo {
+    Logo {
       anchors.verticalCenter: parent.verticalCenter
       visible: !root.playing && !root.paused
       height: Math.round(glyph.implicitHeight * 0.8)
