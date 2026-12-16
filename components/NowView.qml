@@ -172,8 +172,8 @@ Item {
           width: parent.width - Style.space(30) - hereButton.width - (openButton.visible ? openButton.width + parent.spacing : 0) - parent.spacing
           textFormat: Text.PlainText
           text: root.source === "app"
-            ? root.t("source.app").arg(root.octo.sourceName || "Octo")
-            : root.t("source.remote").arg(root.octo.sourceName || "Octo")
+            ? root.t("source.app").arg(root.octo.sourceName || "Octo Player")
+            : root.octo.sourceName ? root.t("source.remote").arg(root.octo.sourceName) : root.t("source.remoteUnknown")
           color: root.foreground
           font.family: Style.font.family
           font.pixelSize: Style.font.caption

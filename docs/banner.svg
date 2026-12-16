@@ -13,5 +13,5 @@
   <rect width="1382" height="540" fill="#13131a"/>
   <rect width="1382" height="540" fill="url(#glow)"/>
   <path transform="translate(541,60) scale(3)" fill="url(#mark)" fill-rule="evenodd" d="M 50,0 A 50,50 0 1 1 50,100 A 50,50 0 1 1 50,0 Z M 23,40 A 6,6 0 0 1 35,40 V 60 A 6,6 0 0 1 23,60 Z M 44,28 A 6,6 0 0 1 56,28 V 72 A 6,6 0 0 1 44,72 Z M 65,35 A 6,6 0 0 1 77,35 V 65 A 6,6 0 0 1 65,65 Z"/>
-  <text x="70" y="476" font-family="Liberation Sans, Arial, sans-serif" font-size="80" fill="#c0caf5">Octo for Omarchy</text>
+  <text x="70" y="476" font-family="Liberation Sans, Arial, sans-serif" font-size="80" fill="#c0caf5">lexsound</text>
 </svg>

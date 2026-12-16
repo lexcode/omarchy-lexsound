@@ -3,8 +3,8 @@
 // Pure helpers shared by the service and the views. No QML types here, so
 // tests/model.test.mjs can run them under node.
 
-var PLUGIN_ID = "lexcode.octo"
-var CLIENT = "omarchy-octo"
+var PLUGIN_ID = "lexcode.lexsound"
+var CLIENT = "lexsound"
 
 // What every player identity that is mpv looks like over MPRIS: the plugin's
 // own mpv shows up there too (mpv-mpris), and is followed over its socket.

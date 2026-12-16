@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Renamed to lexsound**, a player for Navidrome that also works with Octo servers. The id is now `lexcode.lexsound` and the commands `omarchy-shell lexsound …`. Existing installs have to be removed and added again (see the README); the login, podcasts and cached videos move over by themselves.
+- **Library → Downloads** is empty on a server without downloads instead of showing an error.
+
 ## 1.6.0
 
 - A new icon of the plugin's own in the bar, in place of Octo's octopus.

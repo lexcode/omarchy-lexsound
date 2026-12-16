@@ -16,7 +16,7 @@ Item {
 
   property var octo: null
 
-  readonly property string socketPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/omarchy-octo/video.sock"
+  readonly property string socketPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/lexsound/video.sock"
   readonly property var track: octo ? octo.current : null
   readonly property bool episode: Model.isEpisode(track)
   readonly property bool wanted: !!octo && octo.videosEnabled && !octo.videoHidden && octo.hasMedia
