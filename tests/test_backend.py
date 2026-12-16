@@ -16,6 +16,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
 import octo  # noqa: E402
 
 
+# Tests that cache something must never touch the real cache of whoever runs them.
+CACHE = tempfile.TemporaryDirectory()
+os.environ["XDG_CACHE_HOME"] = CACHE.name
+
+
 class Untrusted(unittest.TestCase):
     def test_text_is_flattened_and_bounded(self):
         self.assertEqual(octo.text("a\nb\r\x00c"), "a b c")
