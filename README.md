@@ -130,7 +130,7 @@ Click the bar widget for the panel, middle-click to play or pause, scroll to ski
 | `c` | Play here |
 | `Esc` | Close the menu, go back, close |
 
-Songs and albums found online carry a globe; one you kept shows a check until it lands in your library.
+Songs and albums found online carry a globe; one you kept shows a check until it lands in your library (on a Stream only server it is added as a link, and nothing is downloaded).
 
 ## Music videos
 
